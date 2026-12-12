@@ -29,6 +29,7 @@ type Runtime = ManagedRuntime.ManagedRuntime<ProcessSupervisor, never>;
 export class ProcessManager {
   private readonly runtime: Runtime;
   private readonly emitter = new EventEmitter();
+  private shutdownPromise: Promise<void> | null = null;
 
   constructor(options: ProcessManagerOptions = {}) {
     this.runtime = ManagedRuntime.make(
@@ -193,8 +194,8 @@ export class ProcessManager {
     );
   }
 
-  killAll(): void {
-    void this.run(
+  killAll(): Promise<void> {
+    return this.run(
       Effect.flatMap(ProcessSupervisor, (supervisor) => supervisor.killAll()),
     );
   }
@@ -203,18 +204,20 @@ export class ProcessManager {
     return;
   }
 
-  cleanup(): void {
-    void this.runtime
+  cleanup(): Promise<void> {
+    this.shutdownPromise ??= this.runtime
       .runPromise(
         Effect.flatMap(ProcessSupervisor, (supervisor) =>
           supervisor.shutdown(),
         ),
       )
-      .then(() => this.runtime.dispose());
+      .then(() => this.runtime.dispose())
+      .catch(() => undefined);
+    return this.shutdownPromise;
   }
 
   [Symbol.dispose](): void {
-    this.cleanup();
+    void this.cleanup();
   }
 }
 

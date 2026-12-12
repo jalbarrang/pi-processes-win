@@ -8,15 +8,22 @@ import {
 } from "../../src/application/supervisor";
 import { logsLayer } from "../../src/infrastructure/log";
 import { ProcessLogStore } from "../../src/infrastructure/log/process-log-store";
+import type { ManagerEvent } from "../../src/types";
 
 interface Harness {
   readonly handle: ChildHandle;
   readonly exit: (code: number | null, signal: string | null) => void;
   readonly runtime: ManagedRuntime.ManagedRuntime<ProcessSupervisor, never>;
   readonly store: ProcessLogStore;
+  readonly events: ManagerEvent[];
+  readonly killed: () => number;
 }
 
-function harness(platform: "posix" | "win32" = "posix"): Harness {
+function harness(
+  platform: "posix" | "win32" = "posix",
+  options: { killExits?: boolean } = {},
+): Harness {
+  const killExits = options.killExits ?? true;
   let resolveExit: (value: {
     code: number | null;
     signal: string | null;
@@ -27,6 +34,9 @@ function harness(platform: "posix" | "win32" = "posix"): Harness {
     },
   );
 
+  let alive = true;
+  let killCount = 0;
+  const events: ManagerEvent[] = [];
   const handle: ChildHandle = {
     pid: 4242,
     exited: Effect.promise(() => exited),
@@ -34,6 +44,9 @@ function harness(platform: "posix" | "win32" = "posix"): Harness {
     consumeStderr: () => Effect.succeed(undefined),
     write: () => true,
     kill: () => {
+      killCount += 1;
+      if (!killExits) return;
+      alive = false;
       resolveExit({ code: 1, signal: null });
     },
   };
@@ -41,14 +54,18 @@ function harness(platform: "posix" | "win32" = "posix"): Harness {
   const store = new ProcessLogStore();
   const spawner = {
     spawn: () => Effect.succeed(handle),
-    signal: () => {
-      resolveExit({ code: 1, signal: null });
-    },
-    isAlive: () => false,
+    signal: () => undefined,
+    isAlive: () => alive,
   };
 
   const runtime = ManagedRuntime.make(
-    supervisorLayer({ platform, startExitGraceMs: 5 }).pipe(
+    supervisorLayer({
+      platform,
+      startExitGraceMs: 5,
+      onEvent: (event) => {
+        events.push(event);
+      },
+    }).pipe(
       Layer.provide(
         Layer.mergeAll(Layer.succeed(Spawner, spawner), logsLayer(store)),
       ),
@@ -57,9 +74,14 @@ function harness(platform: "posix" | "win32" = "posix"): Harness {
 
   return {
     handle,
-    exit: (code, signal) => resolveExit({ code, signal }),
+    exit: (code, signal) => {
+      alive = false;
+      resolveExit({ code, signal });
+    },
     runtime,
     store,
+    events,
+    killed: () => killCount,
   };
 }
 
@@ -85,6 +107,47 @@ async function waitForStatus(
 }
 
 describe("ProcessSupervisor", () => {
+  it("does not kill the process tree after a clean exit", async () => {
+    const test = harness();
+    const info = await program(test.runtime, (supervisor) =>
+      supervisor.start({ name: "clean", command: "true", cwd: "/tmp" }),
+    );
+
+    test.exit(0, null);
+    expect(await waitForStatus(test.runtime, info.id, "exited")).toBe("exited");
+    expect(test.killed()).toBe(0);
+
+    await test.runtime.dispose();
+    test.store.cleanup();
+  });
+
+  it("reports a timeout without emitting a second end event", async () => {
+    const test = harness("posix", { killExits: false });
+    const info = await program(test.runtime, (supervisor) =>
+      supervisor.start({ name: "stuck", command: "serve", cwd: "/tmp" }),
+    );
+
+    const result = await program(test.runtime, (supervisor) =>
+      supervisor.kill(info.id, { timeoutMs: 20 }),
+    );
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.reason).toBe("timeout");
+
+    const ended = test.events.filter(
+      (event) => event.type === "process_ended" && event.info.id === info.id,
+    );
+    expect(ended).toHaveLength(0);
+
+    const after = await program(test.runtime, (supervisor) =>
+      supervisor.get(info.id),
+    );
+    expect(after?.status).toBe("terminate_timeout");
+
+    await test.runtime.dispose();
+    test.store.cleanup();
+  });
+
   it("registers a started process and lists it", async () => {
     const test = harness();
     const info = await program(test.runtime, (supervisor) =>
@@ -131,7 +194,7 @@ describe("ProcessSupervisor", () => {
     );
 
     const result = await program(test.runtime, (supervisor) =>
-      supervisor.kill(info.id),
+      supervisor.kill(info.id, { timeoutMs: 20 }),
     );
 
     expect(result.ok).toBe(true);

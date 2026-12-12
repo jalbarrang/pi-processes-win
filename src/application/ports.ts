@@ -14,9 +14,11 @@ export interface ChildHandle {
   readonly exited: Effect.Effect<ChildExit>;
   readonly consumeStdout: (
     onChunk: (chunk: Uint8Array) => void,
+    drain?: () => Promise<void>,
   ) => Effect.Effect<void>;
   readonly consumeStderr: (
     onChunk: (chunk: Uint8Array) => void,
+    drain?: () => Promise<void>,
   ) => Effect.Effect<void>;
   readonly write: (data: string, end: boolean) => boolean;
   readonly kill: () => void;
@@ -54,6 +56,11 @@ export interface LogStorePort {
     lines: number,
   ): Array<{ type: "stdout" | "stderr"; text: string }>;
   getFileSize(paths: ProcessLogPaths): { stdout: number; stderr: number };
+  shouldPause(paths: ProcessLogPaths, source: "stdout" | "stderr"): boolean;
+  waitForDrain(
+    paths: ProcessLogPaths,
+    source: "stdout" | "stderr",
+  ): Promise<void>;
   finish(paths: ProcessLogPaths): Promise<void>;
   removeLogs(paths: ProcessLogPaths): void;
   cleanup(): void;

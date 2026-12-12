@@ -320,10 +320,14 @@ export function layer(
       };
 
       const consume = (
-        reader: (onChunk: (chunk: Uint8Array) => void) => Effect.Effect<void>,
+        reader: (
+          onChunk: (chunk: Uint8Array) => void,
+          drain?: () => Promise<void>,
+        ) => Effect.Effect<void>,
         handler: (chunk: Uint8Array) => void,
+        drain?: () => Promise<void>,
       ): Effect.Effect<void> =>
-        reader(handler).pipe(Effect.orElseSucceed(() => undefined));
+        reader(handler, drain).pipe(Effect.orElseSucceed(() => undefined));
 
       const trackHandle = (
         id: ProcessId,
@@ -333,24 +337,34 @@ export function layer(
         Effect.gen(function* () {
           record.pid = handle.pid;
           yield* Ref.update(handles, HashMap.set(id, handle));
+          let settled = false;
           yield* Effect.addFinalizer(() =>
             Effect.sync(() => {
               Effect.runSync(Ref.update(handles, HashMap.remove(id)));
-              handle.kill();
+              if (!settled) handle.kill();
             }),
           );
+          publish({ type: "process_started", info: formatProcess(record) });
+          const paths = pathsOf(record);
           yield* Effect.forkScoped(
-            consume(handle.consumeStdout, (chunk) =>
-              onChunk(record, "stdout", chunk),
+            consume(
+              handle.consumeStdout,
+              (chunk) => onChunk(record, "stdout", chunk),
+              () => logs.waitForDrain(paths, "stdout"),
             ),
           );
           yield* Effect.forkScoped(
-            consume(handle.consumeStderr, (chunk) =>
-              onChunk(record, "stderr", chunk),
+            consume(
+              handle.consumeStderr,
+              (chunk) => onChunk(record, "stderr", chunk),
+              () => logs.waitForDrain(paths, "stderr"),
             ),
           );
           const exit = yield* handle.exited;
-          yield* finalizeExit(record, exit.code, exit.signal);
+          settled = true;
+          yield* Effect.uninterruptible(
+            finalizeExit(record, exit.code, exit.signal),
+          );
         });
 
       const runProcess = (
@@ -375,6 +389,7 @@ export function layer(
             record.errorMessage = spawned.message;
             record.endTime = Date.now();
             logs.appendErrorLine(record.stderrFile, spawned.message);
+            publish({ type: "process_started", info: formatProcess(record) });
             yield* flushLogs(record);
             yield* transition(record, "exited");
             return;
@@ -433,7 +448,6 @@ export function layer(
           );
           const fiber = yield* Effect.forkIn(program, scope);
           yield* Ref.update(fibers, HashMap.set(asProcessId(record.id), fiber));
-          publish({ type: "process_started", info: formatProcess(record) });
         });
       const waitForEnd = (id: ProcessId): Effect.Effect<void> =>
         Effect.gen(function* () {
@@ -625,16 +639,23 @@ export function layer(
             yield* Effect.sleep("25 millis");
           }
 
-          if (record.endTime === null || spawner.isAlive(record.pid)) {
-            const fiber = Option.getOrUndefined(
-              HashMap.get(yield* Ref.get(fibers), key),
+          if (record.endTime === null && spawner.isAlive(record.pid)) {
+            const handle = Option.getOrUndefined(
+              HashMap.get(yield* Ref.get(handles), key),
             );
-            if (fiber) yield* Fiber.interrupt(fiber);
-            if (record.endTime === null) yield* finalizeKilled(record);
+            handle?.kill();
             const killDeadline = Date.now() + 2000;
-            while (spawner.isAlive(record.pid) && Date.now() < killDeadline) {
+            while (
+              record.endTime === null &&
+              spawner.isAlive(record.pid) &&
+              Date.now() < killDeadline
+            ) {
               yield* Effect.sleep("25 millis");
             }
+          }
+
+          if (!spawner.isAlive(record.pid) && record.endTime === null) {
+            yield* finalizeKilled(record);
           }
 
           if (spawner.isAlive(record.pid)) {
@@ -642,7 +663,7 @@ export function layer(
             record.endReason = "kill_timeout";
             record.signal = formatSignalInfo(signal, platform);
             record.success = false;
-            record.endTime = Date.now();
+            record.endTime = record.endTime ?? Date.now();
             yield* flushLogs(record);
             publishChanged("updated");
             return {
@@ -699,8 +720,16 @@ export function layer(
 
       const killAll = (): Effect.Effect<void> =>
         Effect.gen(function* () {
+          const map = yield* Ref.get(registry);
+          for (const record of HashMap.values(map)) {
+            if (isLiveStatus(record.status) && record.lastSignalSent === null) {
+              record.lastSignalSent = "SIGKILL";
+            }
+          }
           const tracked = Array.from(HashMap.values(yield* Ref.get(fibers)));
-          yield* Effect.forEach(tracked, (fiber) => Fiber.interrupt(fiber));
+          yield* Effect.forEach(tracked, (fiber) => Fiber.interrupt(fiber), {
+            concurrency: "unbounded",
+          });
         });
 
       const shutdown = (): Effect.Effect<void> =>

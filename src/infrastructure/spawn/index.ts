@@ -20,8 +20,12 @@ function exitedEffect(child: ChildProcess): Effect.Effect<ChildExit> {
         };
         child.once("close", (code, signal) => settle(code, signal));
         child.once("error", () => settle(-1, null));
-        if (child.exitCode !== null)
+        const streamsEnded =
+          (child.stdout?.readableEnded ?? true) &&
+          (child.stderr?.readableEnded ?? true);
+        if (child.exitCode !== null && streamsEnded) {
           settle(child.exitCode, child.signalCode ?? null);
+        }
       }),
   );
 }
@@ -30,12 +34,14 @@ function consumeEffect(
   child: ChildProcess,
   stream: "stdout" | "stderr",
   onChunk: (chunk: Uint8Array) => void,
+  drain?: () => Promise<void>,
 ): Effect.Effect<void> {
   return Effect.promise(async () => {
     const source = stream === "stdout" ? child.stdout : child.stderr;
     if (!source) return;
     for await (const chunk of source) {
       onChunk(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+      if (drain) await drain();
     }
   });
 }
@@ -44,8 +50,10 @@ export function handleForChild(child: ChildProcess): ChildHandle {
   return {
     pid: child.pid ?? -1,
     exited: exitedEffect(child),
-    consumeStdout: (onChunk) => consumeEffect(child, "stdout", onChunk),
-    consumeStderr: (onChunk) => consumeEffect(child, "stderr", onChunk),
+    consumeStdout: (onChunk, drain) =>
+      consumeEffect(child, "stdout", onChunk, drain),
+    consumeStderr: (onChunk, drain) =>
+      consumeEffect(child, "stderr", onChunk, drain),
     write: (data, end) => {
       const stdin = child.stdin;
       if (!stdin || stdin.destroyed) return false;
@@ -113,6 +121,7 @@ export const spawnerLayer: Layer.Layer<Spawner> = Layer.succeed(Spawner, {
       return handleForChild(spawned.child);
     }),
   signal: (pid, signal) => {
+    if (!Number.isInteger(pid) || pid <= 0) return;
     if (process.platform === "win32") {
       killTreeQuietly(pid, signal);
       return;

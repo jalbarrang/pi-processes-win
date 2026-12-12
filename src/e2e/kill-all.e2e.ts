@@ -20,7 +20,7 @@ test("killAll stops real live processes", async ({ cwd, addScript }) => {
   );
   const allEnded = waitForEndedCount(manager, new Set([first.id, second.id]));
 
-  manager.killAll();
+  await manager.killAll();
   await allEnded;
 
   for (const processInfo of manager.list()) {

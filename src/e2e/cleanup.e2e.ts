@@ -21,7 +21,7 @@ test("cleanup stops a real live process and removes logs", async ({
   assert(files, "log files should exist");
   const cleanupEnded = waitForEnd(manager, cleanupTarget.id);
 
-  manager.cleanup();
+  await manager.cleanup();
   await cleanupEnded;
 
   expect(existsSync(files.stdoutFile)).toBe(false);

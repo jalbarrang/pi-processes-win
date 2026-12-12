@@ -48,7 +48,7 @@ export function registerCleanupHook(
       );
     }
 
-    deps.manager.killAll();
-    deps.manager.cleanup();
+    await deps.manager.killAll();
+    await deps.manager.cleanup();
   });
 }
