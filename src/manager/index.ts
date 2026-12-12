@@ -1,5 +1,9 @@
 import type { ChildProcess } from "node:child_process";
 import { EventEmitter } from "node:events";
+import { START_EXIT_GRACE_MS } from "../application/limits";
+import { ProcessOutput } from "../application/output";
+import { formatProcess } from "../application/records";
+import { ProcessLogStore } from "../infrastructure/log/process-log-store";
 import type { ShellPreference } from "../platform/types";
 import type { AdoptProcessOptions, ManagerEvent } from "../types";
 import {
@@ -8,10 +12,6 @@ import {
   type ProcessInfo,
   type WriteResult,
 } from "../types";
-import { formatProcess } from "./internal-types";
-import { START_EXIT_GRACE_MS } from "./limits";
-import { ProcessLogStore } from "./process-log-store";
-import { ProcessOutput } from "./process-output";
 import { ProcessRegistry } from "./process-registry";
 import { ProcessRuntimeController } from "./process-runtime-controller";
 

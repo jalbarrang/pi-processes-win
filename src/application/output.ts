@@ -1,23 +1,35 @@
 import type { ManagerEvent } from "../types";
 import { trimIncompleteUtf8Suffix } from "../utils/buffer";
-import type { ManagedProcessRecord } from "./internal-types";
 import {
   MAX_LINE_BYTES,
   MAX_LINES_PER_EMIT,
   MAX_PENDING_LINE_BYTES,
   TRUNCATION_SUFFIX,
 } from "./limits";
-import type { ProcessLogStore } from "./process-log-store";
+import type { ManagedProcessRecord } from "./records";
+
+/**
+ * The only thing the output splitter needs from persistence: appending a
+ * completed line to the combined log. Keeping it structural stops the
+ * application layer from importing the file-backed implementation.
+ */
+export interface OutputLogSink {
+  appendCombinedLine(
+    file: string,
+    source: "stdout" | "stderr",
+    line: string,
+  ): void;
+}
 
 interface ProcessOutputDeps {
   emit: (event: ManagerEvent) => void;
-  logStore: ProcessLogStore;
+  logStore: OutputLogSink;
   throttleMs?: number;
 }
 
 export class ProcessOutput {
   private emit: (event: ManagerEvent) => void;
-  private logStore: ProcessLogStore;
+  private logStore: OutputLogSink;
   private throttleMs: number;
 
   private lastOutputEmitAt: Map<string, number> = new Map();

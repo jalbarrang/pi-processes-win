@@ -1,8 +1,7 @@
 import { randomBytes } from "node:crypto";
-
+import type { ManagedProcessRecord } from "../application/records";
+import { formatProcess } from "../application/records";
 import { LIVE_STATUSES, type ProcessInfo } from "../types";
-import type { ManagedProcessRecord } from "./internal-types";
-import { formatProcess } from "./internal-types";
 
 export class ProcessRegistry {
   private processes: Map<string, ManagedProcessRecord> = new Map();

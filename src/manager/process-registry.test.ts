@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ManagedProcessRecord } from "./internal-types";
+import type { ManagedProcessRecord } from "../application/records";
 import { ProcessRegistry } from "./process-registry";
 
 function makeRecord(

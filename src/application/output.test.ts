@@ -1,15 +1,14 @@
 import { createMock, type PartialFuncReturn } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ManagerEvent } from "../types";
-import type { ManagedProcessRecord } from "./internal-types";
 import {
   MAX_LINE_BYTES,
   MAX_LINES_PER_EMIT,
   MAX_PENDING_LINE_BYTES,
   TRUNCATION_SUFFIX,
 } from "./limits";
-import type { ProcessLogStore } from "./process-log-store";
-import { ProcessOutput } from "./process-output";
+import { type OutputLogSink, ProcessOutput } from "./output";
+import type { ManagedProcessRecord } from "./records";
 
 const recordDefaults = {
   id: "proc_1",
@@ -54,7 +53,7 @@ describe("ProcessOutput", () => {
   });
 
   function createOutput(throttleMs = 100): ProcessOutput {
-    const logStore = createMock<ProcessLogStore>({
+    const logStore = createMock<OutputLogSink>({
       appendCombinedLine: (file, source, line) => {
         combinedLines.push({ file, source, line });
       },

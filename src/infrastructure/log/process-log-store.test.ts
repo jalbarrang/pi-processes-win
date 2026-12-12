@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fs, vol } from "memfs";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { MAX_TAIL_READ_BYTES } from "./limits";
+import { MAX_TAIL_READ_BYTES } from "../../application/limits";
 import { ProcessLogStore } from "./process-log-store";
 
 vi.mock("node:fs", async () => {

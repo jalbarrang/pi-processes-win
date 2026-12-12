@@ -11,9 +11,12 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { trimIncompleteUtf8Suffix } from "../utils/buffer";
-import type { ProcessLogPaths } from "./internal-types";
-import { MAX_LOG_FILE_BYTES, MAX_TAIL_READ_BYTES } from "./limits";
+import {
+  MAX_LOG_FILE_BYTES,
+  MAX_TAIL_READ_BYTES,
+} from "../../application/limits";
+import type { ProcessLogPaths } from "../../application/records";
+import { trimIncompleteUtf8Suffix } from "../../utils/buffer";
 import { ProcessLogWriter } from "./process-log-writer";
 
 const TAIL_CHUNK_BYTES = 64 * 1024;

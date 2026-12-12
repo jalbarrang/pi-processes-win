@@ -1,4 +1,13 @@
 import type { ChildProcess } from "node:child_process";
+import {
+  FINISHED_RECORD_GRACE_MS,
+  MAX_FINISHED_RECORDS,
+  MAX_TAIL_READ_BYTES,
+} from "../application/limits";
+import type { ProcessOutput } from "../application/output";
+import type { ManagedProcessRecord } from "../application/records";
+import { formatProcess } from "../application/records";
+import type { ProcessLogStore } from "../infrastructure/log/process-log-store";
 import { getPlatform } from "../platform";
 import type { ShellPreference } from "../platform/types";
 import type {
@@ -11,15 +20,6 @@ import { LIVE_STATUSES } from "../types";
 import { isProcessGroupAlive, killProcessGroup } from "../utils";
 import { clampToTail } from "../utils/buffer";
 import { spawnCommand } from "../utils/command-executor";
-import type { ManagedProcessRecord } from "./internal-types";
-import { formatProcess } from "./internal-types";
-import {
-  FINISHED_RECORD_GRACE_MS,
-  MAX_FINISHED_RECORDS,
-  MAX_TAIL_READ_BYTES,
-} from "./limits";
-import type { ProcessLogStore } from "./process-log-store";
-import type { ProcessOutput } from "./process-output";
 import type { ProcessRegistry } from "./process-registry";
 
 interface ProcessRuntimeControllerDeps {

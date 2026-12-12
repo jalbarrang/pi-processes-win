@@ -28,7 +28,7 @@ import {
   MAX_FINISHED_RECORDS,
   MAX_TAIL_READ_BYTES,
   START_EXIT_GRACE_MS,
-} from "./limits";
+} from "../application/limits";
 
 const fakeProcesses = new Map<number, FakeChildProcess>();
 let nextPid = 10_000;

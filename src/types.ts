@@ -1,5 +1,28 @@
 import { type Static, type TSchema, type TUnsafe, Type } from "typebox";
 
+import {
+  PROCESS_END_REASONS,
+  type ProcessEndReason,
+  type ProcessSignalInfo,
+} from "./domain/process/exit";
+import {
+  LIVE_STATUSES,
+  PROCESS_STATUSES,
+  type ProcessStatus,
+} from "./domain/process/status";
+
+// The lifecycle vocabulary lives in the domain layer; this module only adds the
+// wire schemas the tool and UI need. Re-exported so existing imports keep
+// working during the migration.
+export {
+  LIVE_STATUSES,
+  PROCESS_END_REASONS,
+  PROCESS_STATUSES,
+  type ProcessEndReason,
+  type ProcessSignalInfo,
+  type ProcessStatus,
+};
+
 function StringEnum<const T extends readonly string[]>(
   values: T,
 ): TUnsafe<T[number]> {
@@ -9,40 +32,11 @@ function StringEnum<const T extends readonly string[]>(
   } as TSchema);
 }
 
-export const PROCESS_STATUSES = [
-  "running",
-  "terminating",
-  "terminate_timeout",
-  "exited",
-  "killed",
-] as const;
-
-export type ProcessStatus = (typeof PROCESS_STATUSES)[number];
-
-export const LIVE_STATUSES: ReadonlySet<ProcessStatus> = new Set([
-  "running",
-  "terminating",
-  "terminate_timeout",
-]);
-
-export const PROCESS_END_REASONS = [
-  "exit",
-  "signal",
-  "spawn_error",
-  "missing_pid",
-  "kill_timeout",
-  "lost",
-] as const;
-
-export type ProcessEndReason = (typeof PROCESS_END_REASONS)[number];
-
 export const ProcessSignalInfoSchema = Type.Object({
   name: Type.String(),
   number: Type.Union([Type.Integer(), Type.Null()]),
   description: Type.String(),
 });
-
-export type ProcessSignalInfo = Static<typeof ProcessSignalInfoSchema>;
 
 export const ProcessInfoSchema = Type.Object({
   id: Type.String(),
