@@ -1,5 +1,6 @@
 import { appendFileSync, write } from "node:fs";
 import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fs, vol } from "memfs";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -32,9 +33,9 @@ describe("ProcessLogStore", () => {
     const paths = store.createLogs("proc_1");
 
     expect(paths).toEqual({
-      stdoutFile: "/tmp/test-logs/proc_1-stdout.log",
-      stderrFile: "/tmp/test-logs/proc_1-stderr.log",
-      combinedFile: "/tmp/test-logs/proc_1-combined.log",
+      stdoutFile: join("/tmp/test-logs", "proc_1-stdout.log"),
+      stderrFile: join("/tmp/test-logs", "proc_1-stderr.log"),
+      combinedFile: join("/tmp/test-logs", "proc_1-combined.log"),
     });
 
     expect(fs.existsSync(paths.stdoutFile)).toBe(true);

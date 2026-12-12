@@ -1,67 +1,35 @@
-// Uses node:child_process directly instead of pi.exec() because process
-// management requires long-lived streaming processes with stdin/stdout piping
-// and detached process groups, which pi.exec() does not support.
-// biome-ignore lint/plugin/@aliou/biome-plugins/pi-no-node-exec: long-lived streaming process management that pi.exec() does not support
-import { type ChildProcess, spawn } from "node:child_process";
-import { existsSync } from "node:fs";
-import { isAbsolute } from "node:path";
+// Spawns managed processes through the platform adapter, which uses
+// node:child_process directly: process management requires long-lived streaming
+// processes with stdin/stdout piping and platform-specific process trees, which
+// pi.exec() does not support.
+import type { ChildProcess } from "node:child_process";
 
-interface ResolveShellExecutableOptions {
-  configuredShell?: string;
-  knownPaths: string[];
-}
+import { getPlatform } from "../platform";
+import type { ShellPreference } from "../platform/types";
 
-export function defaultKnownShellPaths(
-  env: NodeJS.ProcessEnv = process.env,
-): string[] {
-  return [
-    "/run/current-system/sw/bin/bash",
-    "/bin/bash",
-    "/usr/bin/bash",
-    "/usr/local/bin/bash",
-    ...(env.PREFIX ? [`${env.PREFIX}/bin/bash`] : []),
-    ...(env.SHELL ? [env.SHELL] : []),
-  ];
-}
+export {
+  defaultKnownShellPaths,
+  resolveShellExecutable,
+} from "../platform/shell-paths";
 
-function isExistingAbsolutePath(shell: string | undefined): shell is string {
-  return typeof shell === "string" && isAbsolute(shell) && existsSync(shell);
-}
-
-export function resolveShellExecutable({
-  configuredShell,
-  knownPaths,
-}: ResolveShellExecutableOptions): string {
-  if (isExistingAbsolutePath(configuredShell)) {
-    return configuredShell;
-  }
-
-  for (const path of knownPaths) {
-    if (isExistingAbsolutePath(path)) {
-      return path;
-    }
-  }
-
-  throw new Error(
-    "Unable to resolve shell executable. Checked configured shell and known shell paths.",
-  );
-}
-
+/**
+ * Start `command` in `cwd` through the platform shell.
+ *
+ * POSIX: `bash -lc <command>` in a detached process group.
+ * Windows: Git Bash / pwsh / PowerShell / cmd, with the shell resolved from
+ * `configuredShell`, `shellKind`, or discovery, in that order.
+ */
 export function spawnCommand(
   command: string,
   cwd: string,
   configuredShell?: string,
   env: NodeJS.ProcessEnv = process.env,
+  shellKind?: ShellPreference,
 ): ChildProcess {
-  const shellExecutable = resolveShellExecutable({
-    configuredShell,
-    knownPaths: defaultKnownShellPaths(env),
-  });
-
-  return spawn(shellExecutable, ["-lc", command], {
+  return getPlatform().spawn(command, {
     cwd,
     env,
-    stdio: ["pipe", "pipe", "pipe"],
-    detached: true,
+    shellPath: configuredShell,
+    shellKind,
   });
 }

@@ -1,5 +1,5 @@
 import type { ToolExposure } from "@earendil-works/pi-coding-agent";
-
+import type { ShellPreference } from "../../../src/platform/types";
 import type { ProcessInfo } from "../../../src/types";
 import type { ProcessProtocolAttention } from "./notifications";
 
@@ -72,6 +72,8 @@ export interface RequestFileSizePayload {
 export interface ProcessProtocolConfig {
   execution: {
     shellPath: string | undefined;
+    /** Which shell family to prefer; "auto" discovers Git Bash, then pwsh. */
+    shellKind: ShellPreference;
   };
   interception: {
     blockBackgroundCommands: boolean;

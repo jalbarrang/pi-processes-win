@@ -3,6 +3,7 @@ import type { ProcessProtocolConfig } from "./types";
 export const DEFAULT_CONFIG: ProcessProtocolConfig = {
   execution: {
     shellPath: undefined,
+    shellKind: "auto",
   },
   interception: {
     blockBackgroundCommands: false,

@@ -58,9 +58,34 @@
         "shellPath": {
           "type": "string",
           "description": "Absolute shell executable used to run process commands."
+        },
+        "shellKind": {
+          "$ref": "#/definitions/ShellPreference",
+          "description": "Shell family to prefer when `shellPath` is unset.\n\n`auto` uses Git Bash (same substrate as pi's bash tool on Windows), then PowerShell 7, Windows PowerShell, and cmd.exe. Pin one to make commands predictable, or to avoid bash syntax on a PowerShell-only machine."
         }
       },
       "additionalProperties": false
+    },
+    "ShellPreference": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/ShellKind"
+        },
+        {
+          "type": "string",
+          "const": "auto"
+        }
+      ],
+      "description": "Preference for which shell family to prefer on this machine."
+    },
+    "ShellKind": {
+      "type": "string",
+      "enum": [
+        "bash",
+        "pwsh",
+        "powershell",
+        "cmd"
+      ]
     },
     "InterceptionConfig": {
       "type": "object",

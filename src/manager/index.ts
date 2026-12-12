@@ -1,6 +1,6 @@
 import type { ChildProcess } from "node:child_process";
 import { EventEmitter } from "node:events";
-
+import type { ShellPreference } from "../platform/types";
 import type { AdoptProcessOptions, ManagerEvent } from "../types";
 import {
   type KillResult,
@@ -17,6 +17,7 @@ import { ProcessRuntimeController } from "./process-runtime-controller";
 
 interface ProcessManagerOptions {
   getConfiguredShellPath?: () => string | undefined;
+  getConfiguredShellKind?: () => ShellPreference | undefined;
   startExitGraceMs?: number;
 }
 
@@ -49,6 +50,8 @@ export class ProcessManager {
       emit,
       getConfiguredShellPath:
         options?.getConfiguredShellPath ?? (() => undefined),
+      getConfiguredShellKind:
+        options?.getConfiguredShellKind ?? (() => undefined),
     });
 
     this.startExitGraceMs = options?.startExitGraceMs ?? START_EXIT_GRACE_MS;

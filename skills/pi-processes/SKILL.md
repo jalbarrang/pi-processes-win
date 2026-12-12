@@ -7,6 +7,22 @@ description: Manage long-running commands with the process tool. Use when a task
 
 Use the `process` tool for commands that should keep running while the agent continues working. Do not use shell background patterns such as `&`, `nohup`, `disown`, or `setsid` when `process` fits.
 
+## Windows
+
+Background commands run through Git Bash when it is installed (the same shell
+pi's `bash` tool uses), so the usual commands and syntax apply. Two differences:
+
+- If only PowerShell is available, background commands run through `pwsh`.
+  Bash syntax such as `VAR=1 npm start` fails there; use
+  `$env:VAR='1'; npm start`, or ask the user to install Git for Windows.
+- Do not use PowerShell backgrounding (`Start-Job`, `Start-Process`) — the
+  background-command blocker only inspects `bash` tool calls. Use the `process`
+  tool so the process is tracked and can be stopped later.
+
+Stopping is a force-kill on Windows (there is no graceful shutdown), and a
+process that daemonizes after its shell exits can escape tracking. Prefer one
+long-running foreground command per managed process.
+
 ## The core loop: start, do not wait, get notified
 
 A started process runs in the background and the manager brings you back when something happens. You do not need to sleep, poll, or hold your turn for a process to finish.

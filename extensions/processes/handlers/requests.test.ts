@@ -110,7 +110,7 @@ describe("registerRequestHandlers", () => {
     const manager = {} as ProcessManager;
     const config: ProcessProtocolConfig = {
       ...DEFAULT_CONFIG,
-      execution: { shellPath: "/bin/bash" },
+      execution: { shellPath: "/bin/bash", shellKind: "bash" },
     };
     const reply = vi.fn();
 

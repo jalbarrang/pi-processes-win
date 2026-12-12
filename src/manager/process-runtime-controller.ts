@@ -1,5 +1,6 @@
 import type { ChildProcess } from "node:child_process";
-
+import { getPlatform } from "../platform";
+import type { ShellPreference } from "../platform/types";
 import type {
   AdoptProcessOptions,
   KillResult,
@@ -10,7 +11,6 @@ import { LIVE_STATUSES } from "../types";
 import { isProcessGroupAlive, killProcessGroup } from "../utils";
 import { clampToTail } from "../utils/buffer";
 import { spawnCommand } from "../utils/command-executor";
-import { formatSignalInfo } from "../utils/signals";
 import type { ManagedProcessRecord } from "./internal-types";
 import { formatProcess } from "./internal-types";
 import {
@@ -28,6 +28,7 @@ interface ProcessRuntimeControllerDeps {
   output: ProcessOutput;
   emit: (event: ManagerEvent) => void;
   getConfiguredShellPath: () => string | undefined;
+  getConfiguredShellKind?: () => ShellPreference | undefined;
 }
 
 export class ProcessRuntimeController {
@@ -36,6 +37,7 @@ export class ProcessRuntimeController {
   private output: ProcessOutput;
   private emit: (event: ManagerEvent) => void;
   private getConfiguredShellPath: () => string | undefined;
+  private getConfiguredShellKind: () => ShellPreference | undefined;
 
   private watcher: ReturnType<typeof setInterval> | null = null;
   private finishedReapTimer: ReturnType<typeof setTimeout> | null = null;
@@ -56,6 +58,8 @@ export class ProcessRuntimeController {
     this.output = deps.output;
     this.emit = deps.emit;
     this.getConfiguredShellPath = deps.getConfiguredShellPath;
+    this.getConfiguredShellKind =
+      deps.getConfiguredShellKind ?? (() => undefined);
   }
 
   start(
@@ -69,6 +73,7 @@ export class ProcessRuntimeController {
       cwd,
       this.getConfiguredShellPath(),
       env,
+      this.getConfiguredShellKind(),
     );
     return this.register(name, command, cwd, child, {});
   }
@@ -217,16 +222,7 @@ export class ProcessRuntimeController {
 
     managed.exitCode = child.exitCode;
     managed.endTime = Date.now();
-
-    if (child.signalCode) {
-      managed.success = false;
-      managed.endReason = "signal";
-      managed.signal = formatSignalInfo(child.signalCode);
-    } else {
-      managed.success = child.exitCode === 0;
-      managed.endReason = "exit";
-      managed.signal = null;
-    }
+    this.applyExitDescription(managed, child.exitCode, child.signalCode);
     const next = child.signalCode ? "killed" : "exited";
     void this.finishLogs(managed).then(() => this.transition(managed, next));
   }
@@ -336,7 +332,7 @@ export class ProcessRuntimeController {
 
     if (alive) {
       managed.endReason = "kill_timeout";
-      managed.signal = formatSignalInfo(signal);
+      managed.signal = getPlatform().describeExit(null, signal).signal;
       managed.success = false;
       // Record the death timestamp so the subsequent `close` event does not
       // re-transition the process and clobber the timeout result. Without
@@ -365,7 +361,10 @@ export class ProcessRuntimeController {
 
     if (managed.lastSignalSent) {
       managed.endReason = "signal";
-      managed.signal = formatSignalInfo(managed.lastSignalSent);
+      managed.signal = getPlatform().describeExit(
+        null,
+        managed.lastSignalSent,
+      ).signal;
     } else {
       managed.endReason = "lost";
       managed.signal = null;
@@ -515,16 +514,7 @@ export class ProcessRuntimeController {
 
       managed.exitCode = code;
       managed.endTime = Date.now();
-
-      if (signal) {
-        managed.success = false;
-        managed.endReason = "signal";
-        managed.signal = formatSignalInfo(signal);
-      } else {
-        managed.success = code === 0;
-        managed.endReason = "exit";
-        managed.signal = null;
-      }
+      this.applyExitDescription(managed, code, signal);
       const next = signal ? "killed" : "exited";
       void this.finishLogs(managed).then(() => this.transition(managed, next));
     });
@@ -601,7 +591,7 @@ export class ProcessRuntimeController {
 
       const next = managed.lastSignalSent ? "killed" : "exited";
       managed.signal = managed.lastSignalSent
-        ? formatSignalInfo(managed.lastSignalSent)
+        ? getPlatform().describeExit(null, managed.lastSignalSent).signal
         : null;
       void this.finishLogs(managed).then(() => this.transition(managed, next));
     }
@@ -636,6 +626,25 @@ export class ProcessRuntimeController {
       stderrFile: managed.stderrFile,
       combinedFile: managed.combinedFile,
     };
+  }
+
+  /**
+   * Classify how the platform reported the end of a process. Windows has no
+   * signals, so Ctrl+C and crash codes are folded into `errorMessage` instead
+   * of a signal name.
+   */
+  private applyExitDescription(
+    managed: ManagedProcessRecord,
+    code: number | null,
+    signal: NodeJS.Signals | null,
+  ): void {
+    const description = getPlatform().describeExit(code, signal);
+    managed.success = description.success;
+    managed.endReason = description.reason;
+    managed.signal = description.signal;
+    if (!description.success && description.note) {
+      managed.errorMessage = description.note;
+    }
   }
 
   private releaseRuntimeHandles(managed: ManagedProcessRecord): void {

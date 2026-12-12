@@ -119,7 +119,51 @@ Available settings include:
 
 - macOS: supported
 - Linux: supported
-- Windows: not supported
+- Windows: supported (native, no WSL required)
+
+### Windows specifics
+
+Background commands run through a shell chosen by the platform adapter
+(`src/platform/win32.ts`):
+
+1. `execution.shellPath`, when set (absolute path; the shell family is inferred
+   from the executable name)
+2. Git Bash (`%ProgramFiles%\Git\bin\bash.exe`, or derived from `git.exe` on
+   `PATH`)
+3. PowerShell 7 (`pwsh.exe`)
+4. Windows PowerShell (`powershell.exe`)
+5. `cmd.exe`
+
+Git Bash comes first on purpose: it is the same substrate pi's own `bash` tool
+uses on Windows, so `VAR=1 npm run dev` works and the background-command blocker
+keeps parsing the same language. `execution.shellKind` pins a family instead
+(`bash`, `pwsh`, `powershell`, `cmd`, or `auto`).
+
+Note that `bash.exe` on `PATH` is usually the legacy WSL launcher in
+`C:\Windows\System32`, which cannot use a `C:\...` cwd. The adapter resolves Git
+Bash by absolute path and never uses that one.
+
+Windows behaviour differences:
+
+- **Stopping is force-kill.** Windows has no signal delivery, so `SIGTERM` is
+  `TerminateProcess`: the process dies immediately and runs no shutdown code.
+  `process stop` reports this honestly instead of pretending to be graceful.
+- **Tree kill uses `taskkill /T /F`,** then sweeps descendants by PPID when the
+  root already exited. A process that daemonizes itself after its shell exits is
+  not tracked any more; a Job Object would be needed for that guarantee.
+- **PowerShell output is forced to UTF-8.** Both `pwsh` and Windows PowerShell
+  honour the console code page on a pipe, so `日本語` would arrive as `???`.
+  The adapter prepends an `[Console]::OutputEncoding` bootstrap for them and
+  `chcp 65001` for `cmd.exe`.
+- **No console windows.** Every child is spawned with `windowsHide: true`.
+- **No PTY.** stdin is a pipe, so `process write` sends bytes but cannot
+  interrupt a running command. Ctrl+C semantics require a ConPTY session.
+
+Run the Windows-only integration tests with:
+
+```sh
+pnpm test:windows
+```
 
 ## Similar but different
 

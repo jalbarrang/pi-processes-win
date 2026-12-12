@@ -1,5 +1,6 @@
 // biome-ignore lint/plugin/@aliou/biome-plugins/pi-no-node-exec: unit test that mocks child_process and asserts spawn wiring
 import { spawn } from "node:child_process";
+import { join } from "node:path";
 import {
   createEventBus,
   type ExtensionAPI,
@@ -15,6 +16,27 @@ import { configLoader } from "./config";
 import extension from "./index";
 
 vi.mock("node:child_process", () => ({ spawn: vi.fn() }));
+
+// Keep these tests OS-independent: resolve the shell like the POSIX adapter
+// does and hand the command to the mocked child_process.spawn so the
+// assertions still describe the spawn wiring.
+vi.mock("../../src/platform", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../src/platform")>();
+  return {
+    ...actual,
+    getPlatform: () => ({
+      ...actual.posixPlatform,
+      spawn: (
+        command: string,
+        options: { cwd: string; env: NodeJS.ProcessEnv; shellPath?: string },
+      ) =>
+        spawn(options.shellPath ?? "/bin/bash", ["-lc", command], {
+          cwd: options.cwd,
+          env: options.env,
+        }),
+    }),
+  };
+});
 vi.mock("@earendil-works/pi-coding-agent", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("@earendil-works/pi-coding-agent")>();
@@ -25,7 +47,7 @@ vi.mock("@earendil-works/pi-coding-agent", async (importOriginal) => {
   };
 });
 
-const projectPath = "/repo/.pi/extensions/processes.json";
+const projectPath = join("/repo", ".pi", "extensions", "processes.json");
 const projectConfig = JSON.stringify({
   execution: { shellPath: "/repo/shell" },
   interception: { blockBackgroundCommands: false },

@@ -1,7 +1,7 @@
 import { bindProjectConfig } from "@aliou/pi-utils-settings";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { ProcessManager } from "../../src/manager";
-import { isWindowsPlatform } from "../../src/utils/platform";
+import { getPlatform } from "../../src/platform";
 import { registerClearCommand } from "./commands/clear";
 import { registerKillCommand } from "./commands/kill";
 import { registerOverviewCommand } from "./commands/overview";
@@ -25,26 +25,13 @@ import { registerProcessTool } from "./tools";
 export default async function processesExtension(
   pi: ExtensionAPI,
 ): Promise<void> {
-  if (isWindowsPlatform()) {
-    // POSIX-only: the manager relies on detached process groups and
-    // negative-pid group kill (src/utils/process-group.ts), neither of
-    // which exists on Windows. Bail before touching the config or spawning.
-    pi.on("session_start", (_event, ctx) => {
-      if (!ctx.hasUI) return;
-      ctx.ui.notify(
-        "The pi-processes extension is not available on Windows.",
-        "warning",
-      );
-    });
-    return;
-  }
-
   await loadProcessConfig();
   bindProjectConfig(pi, configLoader);
   registerMigrationMessageNotifications(pi);
-
+  registerShellNotice(pi);
   const manager = new ProcessManager({
     getConfiguredShellPath: () => configLoader.getConfig().execution.shellPath,
+    getConfiguredShellKind: () => configLoader.getConfig().execution.shellKind,
   });
   const notifications = createNotificationRegistry();
   const notificationService = createNotificationService({
@@ -111,6 +98,31 @@ function registerMigrationMessageNotifications(pi: ExtensionAPI): void {
     const message = `[processes]\n${formattedMessages.join("\n")}`;
     if (ctx.hasUI) {
       ctx.ui.notify(message, "info");
+    }
+  });
+}
+
+/**
+ * Tell the user which shell background commands will run through, and warn
+ * when discovery fell back to PowerShell so bash-flavoured commands
+ * (`VAR=1 npm start`) stop working.
+ */
+function registerShellNotice(pi: ExtensionAPI): void {
+  pi.on("session_start", (_event, ctx) => {
+    if (!ctx.hasUI) return;
+    const { shellPath, shellKind } = configLoader.getConfig().execution;
+    try {
+      const shell = getPlatform().resolveShell({
+        configuredShellPath: shellPath,
+        preference: shellKind,
+      });
+      if (shell.kind === "bash") return;
+      ctx.ui.notify(
+        `[processes] Background commands run through ${shell.kind} (${shell.executable}). Bash syntax such as VAR=1 npm start will fail. Install Git for Windows, or set execution.shellKind to pin a shell.`,
+        "warning",
+      );
+    } catch (error) {
+      ctx.ui.notify(`[processes] ${(error as Error).message}`, "error");
     }
   });
 }

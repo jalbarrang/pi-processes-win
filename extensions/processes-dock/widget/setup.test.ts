@@ -38,7 +38,7 @@ function makeProcess(overrides: Partial<ProcessInfo> = {}): ProcessInfo {
 
 function defaultConfig(): ProcessProtocolConfig {
   return {
-    execution: { shellPath: undefined },
+    execution: { shellPath: undefined, shellKind: "auto" },
     interception: { blockBackgroundCommands: false },
     processList: { maxPreviewLines: 1, maxVisibleProcesses: 8 },
     output: {

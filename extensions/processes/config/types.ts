@@ -7,6 +7,7 @@
 
 import type { ToolExposure } from "@earendil-works/pi-coding-agent";
 
+import type { ShellPreference } from "../../../src/platform/types";
 import type { ProcessProtocolConfig } from "../../shared/protocol";
 
 export const TOOL_EXPOSURES = [
@@ -20,6 +21,14 @@ export const TOOL_EXPOSURES = [
 export interface ExecutionConfig {
   /** Absolute shell executable used to run process commands. */
   shellPath?: string;
+  /**
+   * Shell family to prefer when `shellPath` is unset.
+   *
+   * `auto` uses Git Bash (same substrate as pi's bash tool on Windows), then
+   * PowerShell 7, Windows PowerShell, and cmd.exe. Pin one to make commands
+   * predictable, or to avoid bash syntax on a PowerShell-only machine.
+   */
+  shellKind?: ShellPreference;
 }
 
 export interface InterceptionConfig {

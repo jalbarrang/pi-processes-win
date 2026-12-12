@@ -15,6 +15,14 @@ import {
 import type { ManagerEvent, ProcessInfo } from "../types";
 import { LIVE_STATUSES } from "../types";
 import { ProcessManager } from ".";
+
+// The manager itself is platform-neutral; these tests assert POSIX semantics
+// (signal names and numbers), so pin the POSIX adapter on any host OS.
+vi.mock("../platform", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../platform")>();
+  return { ...actual, getPlatform: () => actual.posixPlatform };
+});
+
 import {
   FINISHED_RECORD_GRACE_MS,
   MAX_FINISHED_RECORDS,
