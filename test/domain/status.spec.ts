@@ -32,7 +32,7 @@ describe("process status", () => {
 describe("process ids", () => {
   it("accepts the id format the registry emits", () => {
     expect(isProcessId("proc_1a2b")).toBe(true);
-    expect(asProcessId("proc_1a2b")).toBe("proc_1a2b");
+    expect(String(asProcessId("proc_1a2b"))).toBe("proc_1a2b");
   });
 
   it("rejects ids from other namespaces", () => {

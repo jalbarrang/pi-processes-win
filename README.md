@@ -54,6 +54,10 @@ pi -e extensions/processes/index.ts \
    -e extensions/processes-dock/index.ts
 ```
 
+Development loads those TypeScript entry points directly. Published packages ship
+a prebuilt, tree-shaken bundle in `dist/` (`bun run build`), so installing from
+npm or git pulls no runtime dependencies.
+
 ## How Pi stays in the loop
 
 Pi does not wait around for a background process. After it starts one, it keeps helping with the rest of the work and gets brought back automatically when something happens:

@@ -22,9 +22,9 @@
   },
   "pi": {
     "extensions": [
-      "./extensions/processes/index.ts",
-      "./extensions/processes-logs/index.ts",
-      "./extensions/processes-dock/index.ts"
+      "./dist/processes/index.js",
+      "./dist/processes-logs/index.js",
+      "./dist/processes-dock/index.js"
     ],
     "skills": [
       "./skills/pi-processes"
@@ -37,12 +37,7 @@
     "node": ">=22.19.0"
   },
   "files": [
-    "src",
-    "!src/**/*.test.ts",
-    "!src/e2e",
-    "extensions",
-    "!extensions/**/*.test.ts",
-    "!extensions/e2e",
+    "dist",
     "skills",
     "schema.json",
     "LICENSE",
@@ -50,12 +45,7 @@
     "README.md",
     "CONTRIBUTING.md"
   ],
-  "dependencies": {
-    "@aliou/pi-utils-settings": "0.24.0",
-    "@aliou/pi-utils-ui": "0.6.0",
-    "@aliou/sh": "0.4.0",
-    "effect": "4.2.1"
-  },
+  "dependencies": {},
   "peerDependencies": {
     "@earendil-works/pi-ai": "*",
     "@earendil-works/pi-coding-agent": ">=1.4.0",
@@ -64,14 +54,19 @@
   },
   "devDependencies": {
     "@aliou/biome-plugins": "0.18.1",
+    "@aliou/pi-utils-settings": "0.24.0",
+    "@aliou/pi-utils-ui": "0.6.0",
+    "@aliou/sh": "0.4.0",
     "@biomejs/biome": "2.6.4",
     "@changesets/cli": "^2.27.11",
     "@earendil-works/pi-ai": "1.4.0",
     "@earendil-works/pi-coding-agent": "1.4.0",
     "@earendil-works/pi-tui": "1.4.0",
     "@golevelup/ts-vitest": "^4.0.0",
+    "@types/bun": "1.4.5",
     "@types/node": "^25.0.10",
     "@xterm/headless": "^6.0.0",
+    "effect": "4.2.1",
     "husky": "^9.1.7",
     "memfs": "^4.57.2",
     "node-pty": "1.2.0-beta.19",
@@ -83,6 +78,8 @@
     "vitest-evals": "0.15.0"
   },
   "scripts": {
+    "build": "bun scripts/build.ts",
+    "prepublishOnly": "bun run build",
     "typecheck": "tsc --noEmit",
     "typecheck:evals": "tsc --noEmit -p tests/evals/tsconfig.json",
     "lint": "oxlint --deny-warnings && bun scripts/check-no-comments.ts",

@@ -1,4 +1,4 @@
-# pi processes
+# pi-processes
 
 Public Pi package for managing background processes. Exposes multiple Pi extensions.
 
@@ -36,12 +36,18 @@ During UI tests that require processes to be running, either give the user a pro
 
 ## Dependencies and scripts
 
-The package requires Pi >=1.4.0. Track the Pi release the package targets: bump the bundled devDependency pins together when retargeting. Keep imported Pi bundled packages in `peerDependencies` with `"*"` ranges, except `@earendil works/pi coding agent` which requires `">=1.4.0"`, and exact local versions in `devDependencies`: `@earendil works/pi ai`, `@earendil works/pi coding agent`, `@earendil works/pi tui`, and `typebox`. Run `bun install` after package metadata changes and check Pi package resolution with `bun pm ls | grep '@earendil works/pi tui'` and `bun pm ls | grep '@earendil works/pi ai'`.
+The package requires Pi >=1.4.0. Track the Pi release the package targets: bump the bundled devDependency pins together when retargeting. Keep imported Pi bundled packages in `peerDependencies` with `"*"` ranges, except `@earendil-works/pi-coding-agent` which requires `">=1.4.0"`, and exact local versions in `devDependencies`: `@earendil-works/pi-ai`, `@earendil-works/pi-coding-agent`, `@earendil-works/pi-tui`, and `typebox`. Run `bun install` after package metadata changes and check Pi package resolution with `bun pm ls | grep '@earendil-works/pi-tui'` and `bun pm ls | grep '@earendil-works/pi-ai'`.
 
 Scripts live in `package.json`. The non obvious ones:
 
   `bun run gen:schema` regenerates `schema.json` from `extensions/processes/config/types.ts`; `bun run check:schema` verifies it. The `  version` flag in both scripts must match `PROCESS_CONFIG_VERSION`, exported by the terminal migration in `extensions/processes/config/migrations/` (the loader stamps each migration's declared `version` after a successful run).
   When editing changesets, run `bun run check:changesets` to validate frontmatter, package names, and bump types; the pre commit hook also runs it.
+
+## Build
+
+`bun run build` bundles the three extensions into `dist/` with `bun build`: Effect is inlined and tree-shaken, while Pi-provided packages (`@earendil-works/*`) and `typebox` stay external. `dist/` is committed because `pi install git:` resolves the `pi.extensions` manifest from a clone and would otherwise find no entry points; CI fails when the committed bundle is stale (`git diff --exit-code -- dist`). Regenerate it before committing any change that affects runtime code.
+
+The published package ships only `dist/`, `skills`, `schema.json` and the docs, and declares no runtime `dependencies`. A new runtime import must therefore either be inlined by the build or listed in `external` and added to `peerDependencies` as a package Pi provides.
 
 ## Testing
 
@@ -51,7 +57,7 @@ Use unit tests for behavior that can be isolated with mocks: registry state, log
 
 Regression tests for a specific bug fix live next to the source in their own file (e.g. `widget/setup.test.ts` for `widget/setup.ts`), not in a separate directory — locality keeps the guard visible to anyone editing the module. The full investigation and reproduction rationale belongs in the linked issue/PR and changeset, not the test. Test names should describe the behavior being guarded (`auto closes after a short lived process (<125ms throttle window)`), not the bug.
 
-E2E tests run with `bun run test:e2e` and use real temporary directories, real log files, and real child processes without the unit test mocks. Manager E2Es live in `src/e2e/`, remain Pi independent, and exercise the `ProcessManager` public API. Pi E2Es live in `extensions/e2e/`: RPC tests drive a real Pi subprocess through JSONL, and TUI tests drive interactive Pi through a pseudo terminal. Both use the public faux provider from `@earendil works/pi ai/providers/faux` with scripted tool calls; they never call a real model.
+E2E tests run with `bun run test:e2e` and use real temporary directories, real log files, and real child processes without the unit test mocks. Manager E2Es live in `src/e2e/`, remain Pi independent, and exercise the `ProcessManager` public API. Pi E2Es live in `extensions/e2e/`: RPC tests drive a real Pi subprocess through JSONL, and TUI tests drive interactive Pi through a pseudo terminal. Both use the public faux provider from `@earendil-works/pi-ai/providers/faux` with scripted tool calls; they never call a real model.
 
 Manager E2Es use `src/e2e/fixtures.ts`. Each test gets a `cwd` temporary directory that is removed with fixture cleanup. Use `addScript(name)` to copy a fixture script from `src/e2e/scripts/`, and `addFile(name, content?)` to create marker/input files. Pi E2Es use the sandbox and harnesses under `extensions/e2e/fixtures/`, `extensions/e2e/rpc/`, and `extensions/e2e/tui/`. Write commands explicitly in tests, such as `./server.sh`, `bash ./crash on file.sh`, or `node ./watcher.mjs`.
 
@@ -78,7 +84,7 @@ Process output, names, commands, and cwd are untrusted display text. Never inter
   Log lines: `renderLogLine` from `extensions/shared/log line.ts`.
   Bounded labels: `truncateForDisplay` from `extensions/shared/display text.ts`.
   Everything else: `sanitizeForDisplay`.
-  Truncate with `truncateToWidth` from `extensions/shared/truncate.ts`, never the one from `@earendil works/pi tui`. Pi's version injects `ESC[0m` and mis parses non SGR escape sequences.
+  Truncate with `truncateToWidth` from `extensions/shared/truncate.ts`, never the one from `@earendil-works/pi-tui`. Pi's version injects `ESC[0m` and mis parses non SGR escape sequences.
 
 ## Builder pattern for UI helpers
 

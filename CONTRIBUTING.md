@@ -22,6 +22,7 @@ bun install
 Run checks:
 
 ```bash
+bun run build
 bun run typecheck
 bun run lint
 bun run test

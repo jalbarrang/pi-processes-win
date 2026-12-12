@@ -8,6 +8,7 @@
     "spike/**",
     "node_modules/**",
     "tests/evals/vendor/**",
+    "dist/**",
     "schema.json"
   ],
   "rules": {
