@@ -42,8 +42,6 @@ jobs:
       - name: Unit tests
         run: bun run test
 
-      - name: Domain and supervisor specs
-        run: bun test test/
 
       - name: E2E tests
         run: bun run test:e2e
@@ -72,8 +70,6 @@ jobs:
       - name: Unit tests
         run: bun run test
 
-      - name: Domain and supervisor specs
-        run: bun test test/
 
       - name: E2E tests
         run: bun run test:e2e

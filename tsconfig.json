@@ -15,7 +15,6 @@
     "extensions/**/*",
     "examples/**/*",
     "scripts/**/*",
-    "test/**/*",
     "tests/**/*"
   ],
   // tests/evals has its own tsconfig: it depends on the gitignored vendored

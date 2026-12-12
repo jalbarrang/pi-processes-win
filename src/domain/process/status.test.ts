@@ -1,15 +1,12 @@
-import { describe, expect, it } from "bun:test";
-import {
-  ProcessNotFoundError,
-  ProcessNotRunningError,
-} from "../../src/domain/process/errors";
-import { asProcessId, isProcessId } from "../../src/domain/process/id";
+import { describe, expect, it } from "vitest";
+import { ProcessNotFoundError, ProcessNotRunningError } from "./errors";
+import { asProcessId, isProcessId } from "./id";
 import {
   isFinishedStatus,
   isLiveStatus,
   isTerminating,
   PROCESS_STATUSES,
-} from "../../src/domain/process/status";
+} from "./status";
 
 describe("process status", () => {
   it("treats a timed-out termination as live, because the tree may survive", () => {

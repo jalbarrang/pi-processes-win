@@ -1,14 +1,11 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 import { Effect, Layer, ManagedRuntime } from "effect";
 
-import { type ChildHandle, Spawner } from "../../src/application/ports";
-import {
-  ProcessSupervisor,
-  layer as supervisorLayer,
-} from "../../src/application/supervisor";
-import { logsLayer } from "../../src/infrastructure/log";
-import { ProcessLogStore } from "../../src/infrastructure/log/process-log-store";
-import type { ManagerEvent } from "../../src/types";
+import { type ChildHandle, Spawner } from "./ports";
+import { ProcessSupervisor, layer as supervisorLayer } from "./supervisor";
+import { logsLayer } from "../infrastructure/log";
+import { ProcessLogStore } from "../infrastructure/log/process-log-store";
+import type { ManagerEvent } from "../types";
 
 interface Harness {
   readonly handle: ChildHandle;
@@ -157,7 +154,7 @@ describe("ProcessSupervisor", () => {
     expect(info.name).toBe("dev");
     expect(info.pid).toBe(4242);
     expect(info.status).toBe("running");
-    expect(info.id).toStartWith("proc_");
+    expect(info.id).toMatch(/^proc_/);
 
     const listed = await program(test.runtime, (supervisor) =>
       supervisor.list(),

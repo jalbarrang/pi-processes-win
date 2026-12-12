@@ -63,7 +63,7 @@ The published package ships only `dist/`, `skills`, `schema.json` and the docs, 
 
 ## Testing
 
-Unit tests live next to the source as `src/**/*.test.ts` and run with `bun run test`. Domain and supervisor specs use `bun:test` and live in `test/**/*.spec.ts`, run with `bun test test/`.
+Unit tests, including the domain and supervisor tests, live next to the source as `src/**/*.test.ts` or `extensions/**/*.test.ts` and run with vitest via `bun run test`.
 
 Use unit tests for behavior that can be isolated with mocks: registry state, log storage, output parsing, watch matching, event emission, throttling, kill timeout behavior, command parsing, and other pure or narrowly scoped manager internals. Cover each behavior once at the highest practical existing seam; do not repeat delegate tests at every adapter or assert mocked pass-through calls. Unit tests should stay fast, deterministic, and Pi-independent. Mock child processes, filesystem access, timers, and process-group calls when the test is about manager behavior rather than operating-system behavior.
 

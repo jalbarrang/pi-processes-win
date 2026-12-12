@@ -1,6 +1,6 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it } from "vitest";
 
-import { classifyExit, formatSignalInfo } from "../../src/domain/process/exit";
+import { classifyExit, formatSignalInfo } from "./exit";
 
 describe("classifyExit", () => {
   it("treats a zero exit as success with no signal", () => {

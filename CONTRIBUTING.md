@@ -26,7 +26,6 @@ bun run build
 bun run typecheck
 bun run lint
 bun run test
-bun test test/
 bun run test:e2e
 ```
 

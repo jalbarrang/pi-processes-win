@@ -1,6 +1,5 @@
 src
 extensions
-test
 tests
 scripts
 docs
@@ -12,7 +11,6 @@ examples
 node_modules
 dist/chunks/*.map
 **/*.test.ts
-**/*.spec.ts
 **/*.e2e.ts
 *.tgz
 bun.lock
