@@ -28,15 +28,12 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: pnpm/action-setup@v5
-
-      - uses: actions/setup-node@v6
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: "22"
-          cache: "pnpm"
+          bun-version: "1.4.3"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       # tests/evals/vendor/ is gitignored, so CI vendors the harness itself
       # using the same script the sync-pi-evals skill runs locally.
@@ -44,7 +41,7 @@ jobs:
         run: ./.agents/skills/sync-pi-evals/scripts/sync-pi-evals.sh
 
       - name: Typecheck evals
-        run: pnpm typecheck:evals
+        run: bun run typecheck:evals
 
       - name: Connect to Tailscale
         uses: tailscale/github-action@v4
@@ -62,7 +59,7 @@ jobs:
         # JSON preserves task.meta.eval and task.meta.harness, which the
         # reporting action needs; JUnit XML does not.
         run: |
-          pnpm exec vitest run --config tests/evals/vitest.config.ts \
+          bunx vitest run --config tests/evals/vitest.config.ts \
             --reporter=vitest-evals/reporter \
             --reporter=./tests/evals/vendor/pi-evals/vitest-evals/reporter.ts \
             --reporter=json \

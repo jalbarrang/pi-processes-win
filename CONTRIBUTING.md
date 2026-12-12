@@ -11,21 +11,21 @@ Keep development details, testing notes, internal tool guidance, and docs build 
 Requirements:
 
 - Node.js `22.19.0` or newer
-- pnpm `11.5.1`
+- bun `1.4.3`
 
 Install dependencies:
 
 ```bash
-pnpm install
+bun install
 ```
 
 Run checks:
 
 ```bash
-pnpm typecheck
-pnpm lint
-pnpm test
-pnpm test:e2e
+bun run typecheck
+bun run lint
+bun run test
+bun run test:e2e
 ```
 
 ## Repository layout
@@ -75,8 +75,8 @@ Background command blocking is optional. It is controlled by `interception.block
 Useful local checks:
 
 ```bash
-pnpm lint
-pnpm typecheck
+bun run lint
+bun run typecheck
 ```
 
 Useful manual process scripts live under `src/e2e/scripts/`:

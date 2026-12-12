@@ -175,7 +175,7 @@ Windows behaviour differences:
 Run the Windows-only integration tests with:
 
 ```sh
-pnpm test:windows
+bun run test:windows
 ```
 
 ## Similar but different

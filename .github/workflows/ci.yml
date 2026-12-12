@@ -14,57 +14,51 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: pnpm/action-setup@v5
-
-      - uses: actions/setup-node@v6
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: "22"
-          cache: "pnpm"
+          bun-version: "1.4.3"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Lint
-        run: pnpm lint
+        run: bun run lint
 
       - name: Typecheck
-        run: pnpm typecheck
+        run: bun run typecheck
 
       - name: Check schema
-        run: pnpm check:schema
+        run: bun run check:schema
 
       - name: Check changesets
-        run: pnpm check:changesets
+        run: bun run check:changesets
 
       - name: Unit tests
-        run: pnpm test
+        run: bun run test
 
       - name: E2E tests
-        run: pnpm test:e2e
+        run: bun run test:e2e
 
   windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v6
 
-      - uses: pnpm/action-setup@v5
-
-      - uses: actions/setup-node@v6
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: "22"
-          cache: "pnpm"
+          bun-version: "1.4.3"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Typecheck
-        run: pnpm typecheck
+        run: bun run typecheck
 
       - name: Lint
-        run: pnpm lint
+        run: bun run lint
 
       - name: Unit tests
-        run: pnpm test
+        run: bun run test
 
       - name: Windows process integration tests
-        run: pnpm test:windows
+        run: bun run test:windows
