@@ -30,8 +30,8 @@ jobs:
       - name: Build extension bundles
         run: bun run build
 
-      - name: Check the committed bundle is current
-        run: git diff --exit-code -- dist
+      - name: Check the published tarball
+        run: bun run check:pack
 
       - name: Check schema
         run: bun run check:schema

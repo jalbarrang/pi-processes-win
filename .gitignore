@@ -51,3 +51,4 @@ tests/evals/agent-dir/
 .agents/plans/*.md
 
 *.tgz
+dist/

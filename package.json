@@ -79,6 +79,7 @@
   },
   "scripts": {
     "build": "bun scripts/build.ts",
+    "check:pack": "bun scripts/check-pack.ts",
     "prepublishOnly": "bun run build",
     "typecheck": "tsc --noEmit",
     "typecheck:evals": "tsc --noEmit -p tests/evals/tsconfig.json",

@@ -26,6 +26,7 @@ bun run build
 bun run typecheck
 bun run lint
 bun run test
+bun test test/
 bun run test:e2e
 ```
 
@@ -78,6 +79,7 @@ Useful local checks:
 ```bash
 bun run lint
 bun run typecheck
+bun run check:pack
 ```
 
 Useful manual process scripts live under `src/e2e/scripts/`:
