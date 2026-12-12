@@ -40,6 +40,14 @@ During UI tests that require processes to be running, either give the user a pro
   implements application ports; `src/facade/**` and `extensions/**` adapt to pi;
   UI renderers stay free of Effect.
 
+## Git workflow
+
+- Commit locally. Never push, force-push, or rewrite history unless explicitly asked in the current turn: reporting a finished change is enough, and the user decides when it leaves the machine.
+- Before a history rewrite, create a backup with `git bundle create <path> --all`, and verify the result from a fresh clone of the remote rather than from the working repository.
+- Never commit generated artifacts. `dist/` is build output, gitignored, and produced at publish time by `prepublishOnly`.
+- Rewriting local history does not remove unreachable objects from GitHub. Old commits stay addressable by SHA after a force-push until GitHub collects them, so treating a blob as removed requires deleting and recreating the repository or a support request.
+- If `dist` was ever committed, the only reliable cleanup is the sequence: rewrite with `filter-branch --index-filter 'git rm -r --cached --ignore-unmatch dist'`, force-push with lease, then `reflog expire --expire=now --all` and `gc --prune=now` locally.
+
 ## Dependencies and scripts
 
 The package requires Pi >=1.4.0. Track the Pi release the package targets: bump the bundled devDependency pins together when retargeting. Keep imported Pi-bundled packages in `peerDependencies` with `"*"` ranges, except `@earendil-works/pi-coding-agent` which requires `">=1.4.0"`, and exact local versions in `devDependencies`: `@earendil-works/pi-ai`, `@earendil-works/pi-coding-agent`, `@earendil-works/pi-tui`, and `typebox`. Run `bun install` after package metadata changes and check Pi package resolution with `bun pm ls | grep '@earendil-works/pi-tui'` and `bun pm ls | grep '@earendil-works/pi-ai'`.
