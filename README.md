@@ -1,6 +1,17 @@
-![banner](https://assets.aliou.me/github/aliou/pi-processes/banner-v0.10.x.png)
+# pi-processes-win
 
-# pi-processes
+Native Windows support for **pi-processes**: manage background processes from Pi
+without blocking the conversation.
+
+This is a fork of [`aliou/pi-processes`](https://github.com/aliou/pi-processes)
+(MIT, see [`LICENSE`](LICENSE)). Upstream refuses to run on Windows because it
+relies on POSIX process groups; this fork puts that behaviour behind a small
+platform adapter and adds a Windows implementation, so the whole feature set
+works natively — no WSL, no Git Bash session required.
+
+See [Windows specifics](#windows-specifics) for what is different and
+[`spike/FINDINGS.md`](spike/FINDINGS.md) for the measurements behind each
+decision.
 
 Manage background processes from Pi without blocking the conversation.
 
@@ -23,16 +34,18 @@ You can then inspect, pin, stop, or clear those processes from the UI.
 
 ## Installation
 
-From npm:
+From git (recommended until `pi-processes-win` is published to npm):
 
 ```bash
-pi install npm:@aliou/pi-processes
+pi install git:github.com/jalbarrang/pi-processes-win
 ```
 
-From git:
+From a local checkout, without installing:
 
 ```bash
-pi install git:github.com/aliou/pi-processes
+pi -e extensions/processes/index.ts \
+   -e extensions/processes-logs/index.ts \
+   -e extensions/processes-dock/index.ts
 ```
 
 ## How Pi stays in the loop
@@ -233,4 +246,6 @@ For development, testing, docs generation, and extension internals, see [CONTRIB
 
 ## License
 
-MIT
+MIT. Forked from [`aliou/pi-processes`](https://github.com/aliou/pi-processes);
+[`LICENSE`](LICENSE) carries both copyright lines. The demo recordings above are
+hosted by the upstream project and show the unmodified Pi UI.

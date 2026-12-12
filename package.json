@@ -1,6 +1,7 @@
 {
-  "name": "@aliou/pi-processes",
-  "version": "0.14.0",
+  "name": "pi-processes-win",
+  "version": "0.1.0",
+  "description": "Background process management for Pi, with native Windows support.",
   "license": "MIT",
   "type": "module",
   "private": false,
@@ -8,11 +9,16 @@
     "pi-package",
     "pi-extension",
     "pi",
-    "processes"
+    "processes",
+    "windows"
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/aliou/pi-processes"
+    "url": "https://github.com/jalbarrang/pi-processes-win"
+  },
+  "homepage": "https://github.com/jalbarrang/pi-processes-win#readme",
+  "bugs": {
+    "url": "https://github.com/jalbarrang/pi-processes-win/issues"
   },
   "pi": {
     "extensions": [
@@ -22,9 +28,7 @@
     ],
     "skills": [
       "./skills/pi-processes"
-    ],
-    "image": "https://assets.aliou.me/github/aliou/pi-processes/banner-v0.10.x.png",
-    "video": "https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/agent-starts-processes.mp4"
+    ]
   },
   "publishConfig": {
     "access": "public"
@@ -84,7 +88,7 @@
     "check:schema": "pi-settings-schema -p extensions/processes/config/types.ts -t ProcessConfig -o schema.json --version 0.10.6 --check",
     "check:changesets": "node scripts/check-changesets.ts",
     "check:lockfile": "pnpm install --frozen-lockfile --ignore-scripts",
-    "prepare": "[ -d .git ] && husky || true",
+    "prepare": "node scripts/prepare.mjs",
     "changeset": "changeset",
     "version": "changeset version",
     "test": "vitest run",
