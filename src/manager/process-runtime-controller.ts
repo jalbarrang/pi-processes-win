@@ -222,8 +222,11 @@ export class ProcessRuntimeController {
 
     managed.exitCode = child.exitCode;
     managed.endTime = Date.now();
-    this.applyExitDescription(managed, child.exitCode, child.signalCode);
-    const next = child.signalCode ? "killed" : "exited";
+    const next = this.applyExitDescription(
+      managed,
+      child.exitCode,
+      child.signalCode,
+    );
     void this.finishLogs(managed).then(() => this.transition(managed, next));
   }
 
@@ -514,8 +517,7 @@ export class ProcessRuntimeController {
 
       managed.exitCode = code;
       managed.endTime = Date.now();
-      this.applyExitDescription(managed, code, signal);
-      const next = signal ? "killed" : "exited";
+      const next = this.applyExitDescription(managed, code, signal);
       void this.finishLogs(managed).then(() => this.transition(managed, next));
     });
 
@@ -637,14 +639,30 @@ export class ProcessRuntimeController {
     managed: ManagedProcessRecord,
     code: number | null,
     signal: NodeJS.Signals | null,
-  ): void {
+  ): "killed" | "exited" {
     const description = getPlatform().describeExit(code, signal);
+
+    // Windows has no signal delivery: a process we terminated with taskkill
+    // reports a plain non-zero exit code (usually 1) instead of a signal, which
+    // would otherwise be recorded as a crash. Attribute it to the stop we
+    // requested, so `process stop` and /ps show "killed" rather than a failure.
+    if (!signal && managed.lastSignalSent && code !== 0) {
+      managed.success = false;
+      managed.endReason = "signal";
+      managed.signal = getPlatform().describeExit(
+        null,
+        managed.lastSignalSent,
+      ).signal;
+      return "killed";
+    }
+
     managed.success = description.success;
     managed.endReason = description.reason;
     managed.signal = description.signal;
     if (!description.success && description.note) {
       managed.errorMessage = description.note;
     }
+    return signal ? "killed" : "exited";
   }
 
   private releaseRuntimeHandles(managed: ManagedProcessRecord): void {

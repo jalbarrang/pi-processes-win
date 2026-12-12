@@ -718,6 +718,38 @@ describe("kill", () => {
     }
   });
 
+  it("records a forced termination without a signal as killed", async () => {
+    // Windows: taskkill terminates the process, and Node reports exit code 1
+    // with signalCode null. That must not be recorded as a crash.
+    vi.useFakeTimers();
+    using manager = new ProcessManager();
+    const pending = manager.start("test", "sleep 60", "/tmp");
+    await vi.advanceTimersByTimeAsync(START_EXIT_GRACE_MS);
+    const info = await pending;
+    const child = fakeProcesses.get(info.pid);
+    assert(child, "fake child should exist");
+    child.kill = () => {
+      child.finish(1, null);
+      return true;
+    };
+
+    const resultPromise = manager.kill(info.id);
+    await vi.advanceTimersByTimeAsync(3000);
+    const result = await resultPromise;
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.info).toEqual(
+        expect.objectContaining({
+          status: "killed",
+          success: false,
+          endReason: "signal",
+          signal: expect.objectContaining({ name: "SIGTERM" }),
+        }),
+      );
+    }
+  });
+
   it("preserves a clean exit and completes the stop before the grace period", async () => {
     vi.useFakeTimers();
     using manager = new ProcessManager();
