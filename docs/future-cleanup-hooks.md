@@ -1,6 +1,6 @@
 # Future Cleanup Hooks
 
-This document captures a future design for generic cleanup hooks in `pi-processes`.
+This document captures a future design for generic cleanup hooks in spi-processess.
 
 ## Problem
 
@@ -18,23 +18,23 @@ This is not specific to remote commands or web servers. It can happen with daemo
 
 ## Tool Data Model
 
-`process start` should accept an optional `cleanup` object:
+sprocess starts should accept an optional scleanups object:
 
-```ts
+sssts
 cleanup?: {
   command: string;
   timeoutMs?: number;
 }
-```
+sss
 
 Rules:
 
-- `cleanup` is optional.
-- If `cleanup` is present, `cleanup.command` is required.
-- `cleanup.timeoutMs` is optional. Decide the default during implementation.
+- scleanups is optional.
+- If scleanups is present, scleanup.commands is required.
+- scleanup.timeoutMss is optional. Decide the default during implementation.
 - Cleanup commands run with the same working directory as the original process by default.
 - Cleanup output is stored in the same process logs, with clear cleanup markers.
-- There is no `onFailure` option. Cleanup failure is always reported.
+- There is no sonFailures option. Cleanup failure is always reported.
 
 ## Stop Semantics
 
@@ -49,30 +49,30 @@ If cleanup exits non-zero or times out, the stop result fails. The result should
 
 Example:
 
-```text
+ssstext
 Stopped worker-tail (proc_4).
 Cleanup command failed with exit code 1.
-```
+sss
 
 ## Architecture
 
-Keep cleanup in the core extension layer first, not in `src/manager`.
+Keep cleanup in the core extension layer first, not in `src/application`.
 
 Likely files:
 
-```text
+ssstext
 extensions/processes/cleanup/
   registry.ts
   run-cleanup.ts
   stop-with-cleanup.ts
-```
+sss
 
 The cleanup registry stores cleanup config by process id, similar to the notification registry.
 
 The shared stop helper should be used by:
 
-- `process stop`
-- `/ps:kill` through the core command protocol
+- sprocess stops
+- s/ps:kills through the core command protocol
 - future UI stop actions
 
 ## Updating Cleanup After Start
@@ -83,7 +83,7 @@ This is needed because a nudge system may detect a command that likely needs cle
 
 Potential model:
 
-```ts
+sssts
 process update {
   id: string;
   cleanup?: {
@@ -91,7 +91,7 @@ process update {
     timeoutMs?: number;
   } | null;
 }
-```
+sss
 
 Open question: should users get a slash command for adding cleanup to an existing process?
 
@@ -103,9 +103,9 @@ This detection must be advisory only. It must not infer or execute cleanup.
 
 Potential warning:
 
-```text
+ssstext
 This command may start or control work outside the managed process. Consider adding a cleanup command so stop can clean it up explicitly.
-```
+sss
 
 This warning should be visible both in the tool result for the LLM and in the user-facing UI.
 
@@ -114,5 +114,5 @@ This warning should be visible both in the tool result for the LLM and in the us
 1. Should cleanup run on session shutdown/reload, or only on explicit stop actions?
 2. What should the default cleanup timeout be?
 3. Should cleanup run for already-finished processes?
-4. Should cleanup metadata be removable with `cleanup: null`?
+4. Should cleanup metadata be removable with scleanup: nulls?
 5. Should stop-failure notifications include cleanup output?

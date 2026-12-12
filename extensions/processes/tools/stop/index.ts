@@ -1,4 +1,4 @@
-import type { ProcessManager } from "../../../../src/manager";
+import type { ProcessManager } from "../../../../src/facade/process-manager";
 import { killIntentionally } from "../../handlers/kill-process";
 import type { NotificationRegistry } from "../../notifications/registry";
 import type { ProcessesParamsType, StopDetails } from "../schema";

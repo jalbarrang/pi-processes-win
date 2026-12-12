@@ -4,7 +4,7 @@ import {
   truncateTail,
 } from "@earendil-works/pi-coding-agent";
 
-import type { ProcessManager } from "../../../../src/manager";
+import type { ProcessManager } from "../../../../src/facade/process-manager";
 import { stripAnsi } from "../../../../src/utils";
 import type { LineMatchMode } from "../../../../src/utils/match-line";
 import { compileLineMatcher } from "../../../../src/utils/match-line";

@@ -96,12 +96,17 @@ export class PiTui {
 
   async stop(): Promise<void> {
     if (!this.exited) {
-      this.pty.kill("SIGTERM");
+      if (process.platform === "win32") {
+        this.pty.kill();
+      } else {
+        this.pty.kill("SIGTERM");
+      }
       const deadline = Date.now() + 5_000;
       while (!this.exited && Date.now() < deadline) {
         await new Promise((resolve) => setTimeout(resolve, 25));
       }
-      if (!this.exited) this.pty.kill("SIGKILL");
+      if (!this.exited && process.platform !== "win32")
+        this.pty.kill("SIGKILL");
     }
     this.terminal.dispose();
     this.sandbox.cleanup();

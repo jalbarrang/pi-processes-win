@@ -1,4 +1,4 @@
-import type { ProcessManager } from "../../../../src/manager";
+import type { ProcessManager } from "../../../../src/facade/process-manager";
 import type { ClearDetails } from "../schema";
 
 export function executeClear(manager: ProcessManager): ClearDetails {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { ProcessManager } from "../../../../src/manager";
+import type { ProcessManager } from "../../../../src/facade/process-manager";
 import type { ProcessInfo } from "../../../../src/types";
 import { MAX_OUTPUT_BYTES, MAX_OUTPUT_TAIL_LINES } from "../schema";
 import { executeOutput } from "./index";

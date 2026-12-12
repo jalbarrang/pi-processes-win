@@ -9,7 +9,7 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import { type Component, Container, Text } from "@earendil-works/pi-tui";
 
-import type { ProcessManager } from "../../../src/manager";
+import type { ProcessManager } from "../../../src/facade/process-manager";
 import { TOOL_EXPOSURES } from "../config";
 import type { NotificationRegistry } from "../notifications/registry";
 import { executeClear, formatClearDetails } from "./clear";

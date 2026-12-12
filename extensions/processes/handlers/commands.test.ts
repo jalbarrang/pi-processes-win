@@ -2,7 +2,7 @@ import type { ChildProcess } from "node:child_process";
 import { createEventBus } from "@earendil-works/pi-coding-agent";
 import { describe, expect, it, vi } from "vitest";
 
-import type { ProcessManager } from "../../../src/manager";
+import type { ProcessManager } from "../../../src/facade/process-manager";
 import type { KillResult, ProcessInfo } from "../../../src/types";
 import { CHANNELS } from "../../shared/protocol";
 import { createNotificationRegistry } from "../notifications/registry";

@@ -1,4 +1,4 @@
-import type { ProcessManager } from "../manager";
+import type { ProcessManager } from "../facade/process-manager";
 import { LIVE_STATUSES, type ManagerEvent, type ProcessInfo } from "../types";
 
 export function collectEvents(manager: ProcessManager): ManagerEvent[] {

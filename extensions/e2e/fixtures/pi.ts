@@ -3,7 +3,6 @@ import {
   copyFileSync,
   mkdirSync,
   mkdtempSync,
-  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
@@ -11,6 +10,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { JsonObject } from "@earendil-works/pi-ai";
+
+import { removeDirectoryQuietly } from "../../../src/e2e/temp";
 
 export type ScriptedResponse = {
   text?: string;
@@ -74,7 +75,7 @@ export function createPiSandbox(name: string) {
       chmodSync(destination, statSync(source).mode);
     },
     cleanup() {
-      rmSync(root, { recursive: true, force: true });
+      removeDirectoryQuietly(root);
     },
   };
 }

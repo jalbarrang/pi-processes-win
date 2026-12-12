@@ -2,15 +2,14 @@ import {
   chmodSync,
   copyFileSync,
   mkdtempSync,
-  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-
 import { test as baseTest } from "vitest";
+import { removeDirectoryQuietly } from "./temp";
 
 type AddFile = (name: string, content?: string) => void;
 type AddScript = (name: string) => void;
@@ -22,7 +21,7 @@ const testWithCwd = baseTest.extend("cwd", ({ task }, { onCleanup }) => {
   const cwd = mkdtempSync(join(tmpdir(), `manager-e2e-${safeName}-`));
 
   onCleanup(() => {
-    rmSync(cwd, { recursive: true, force: true });
+    removeDirectoryQuietly(cwd);
   });
 
   return cwd;

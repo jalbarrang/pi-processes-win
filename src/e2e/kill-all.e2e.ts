@@ -1,5 +1,5 @@
 import { expect } from "vitest";
-import { ProcessManager } from "../manager";
+import { ProcessManager } from "../facade/process-manager";
 import { LIVE_STATUSES } from "../types";
 import { test } from "./fixtures";
 import { waitForEndedCount } from "./utils";

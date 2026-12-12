@@ -1,5 +1,5 @@
 import { assert, expect } from "vitest";
-import { ProcessManager } from "../manager";
+import { ProcessManager } from "../facade/process-manager";
 import { test } from "./fixtures";
 import { waitForEnd } from "./utils";
 

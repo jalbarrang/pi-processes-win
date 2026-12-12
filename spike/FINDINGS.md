@@ -15,7 +15,7 @@ Run them with `node spike/probe.mjs` from a checkout with `node-pty` installed.
 | `taskkill /PID <n> /T /F` | 127 ms; shell, grandchild and listening port all gone | This is the tree-kill primitive |
 | `taskkill /PID <n>` (no `/F`) | exit 1, process still alive | There is no soft kill; WM_CLOSE is ignored by console apps |
 | shell exits with a backgrounded child | child alive, port still listening, `taskkill /T` on the dead pid returns 128 | Orphans are unreachable through `taskkill`; walk PPIDs instead |
-| PPID walk from a dead root, then `taskkill /F` each | tree gone, port closed | `sweepOrphans()` in `src/platform/win32.ts` |
+| PPID walk from a dead root, then `taskkill /F` each | tree gone, port closed | `sweepDescendants()` in `src/infrastructure/kill/index.ts` |
 | `child.kill("SIGTERM")` on a child with a SIGTERM handler | exited in 6 ms, handler never ran, Node still reported `signal=SIGTERM` | Node synthesizes signals on Windows; never treat them as delivery |
 | `0x03` written to a piped stdin | ignored, process survived | Ctrl+C cannot be emulated over a pipe |
 | pwsh 7 and PowerShell 5.1, UTF-8 literal on a pipe | both emitted OEM code page (`é` → 0x82, `日本語` → `???`) | Must prepend `[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)` |
@@ -26,7 +26,7 @@ Run them with `node spike/probe.mjs` from a checkout with `node-pty` installed.
 
 ## Already handled upstream
 
-- **CRLF**: `src/manager/process-output.ts` strips `0x0d` before `0x0a`, and
+- **CRLF**: `src/application/output.ts` strips `0x0d` before `0x0a`, and
   `readTailLines` does the same. No port change was needed.
 - Bare `\r` progress output (npm/vite) collapses into one logical line until a
   newline arrives; same as on POSIX, bounded by `MAX_PENDING_LINE_BYTES`.

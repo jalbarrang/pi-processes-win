@@ -1,6 +1,6 @@
 import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
 
-import type { ProcessManager } from "../../../../src/manager";
+import type { ProcessManager } from "../../../../src/facade/process-manager";
 import { LIVE_STATUSES, type ProcessInfo } from "../../../../src/types";
 import type { NotificationRegistry } from "../../notifications/registry";
 import { normalizeNotifyConfig } from "../notify";

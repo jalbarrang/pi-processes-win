@@ -1,7 +1,7 @@
 import { bindProjectConfig } from "@aliou/pi-utils-settings";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { ProcessManager } from "../../src/manager";
-import { getPlatform } from "../../src/platform";
+import { ProcessManager } from "../../src/facade/process-manager";
+import { resolveShell } from "../../src/infrastructure/shell";
 import { registerClearCommand } from "./commands/clear";
 import { registerKillCommand } from "./commands/kill";
 import { registerOverviewCommand } from "./commands/overview";
@@ -108,10 +108,7 @@ function registerShellNotice(pi: ExtensionAPI): void {
     if (!ctx.hasUI) return;
     const { shellPath, shellKind } = configLoader.getConfig().execution;
     try {
-      const shell = getPlatform().resolveShell({
-        configuredShellPath: shellPath,
-        preference: shellKind,
-      });
+      const shell = resolveShell({ shellPath, shellKind });
       if (shell.kind === "bash") return;
       ctx.ui.notify(
         `[processes] Background commands run through ${shell.kind} (${shell.executable}). Bash syntax such as VAR=1 npm start will fail. Install Git for Windows, or set execution.shellKind to pin a shell.`,

@@ -16,23 +16,14 @@ import extension from "./index";
 
 vi.mock("node:child_process", () => ({ spawn: vi.fn() }));
 
-vi.mock("../../src/platform", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../src/platform")>();
-  return {
-    ...actual,
-    getPlatform: () => ({
-      ...actual.posixPlatform,
-      spawn: (
-        command: string,
-        options: { cwd: string; env: NodeJS.ProcessEnv; shellPath?: string },
-      ) =>
-        spawn(options.shellPath ?? "/bin/bash", ["-lc", command], {
-          cwd: options.cwd,
-          env: options.env,
-        }),
-    }),
-  };
-});
+vi.mock("../../src/infrastructure/shell", () => ({
+  resolveShell: (options: { shellPath?: string } = {}) => ({
+    kind: "bash",
+    executable: options.shellPath ?? "/bin/bash",
+    argv: ["-lc"],
+  }),
+  bootstrapCommandEncoding: (_shell: unknown, command: string) => command,
+}));
 vi.mock("@earendil-works/pi-coding-agent", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("@earendil-works/pi-coding-agent")>();

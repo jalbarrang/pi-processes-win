@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { ProcessManager } from "../../../../src/manager";
+import type { ProcessManager } from "../../../../src/facade/process-manager";
 import type { ProcessInfo } from "../../../../src/types";
 import type { NotificationRegistry } from "../../notifications/registry";
 import { createNotificationRegistry } from "../../notifications/registry";

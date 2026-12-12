@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 
 import { assert, expect } from "vitest";
-import { ProcessManager } from "../manager";
+import { ProcessManager } from "../facade/process-manager";
 import type { ManagerEvent } from "../types";
 import { test } from "./fixtures";
 import { collectEvents, waitForEnd } from "./utils";

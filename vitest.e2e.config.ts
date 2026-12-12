@@ -5,5 +5,6 @@ export default defineConfig({
     include: ["src/e2e/**/*.e2e.ts", "extensions/e2e/**/*.e2e.ts"],
     mockReset: true,
     testTimeout: 30_000,
+    fileParallelism: process.platform !== "win32",
   },
 });

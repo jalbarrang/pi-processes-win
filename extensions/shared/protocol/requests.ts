@@ -1,5 +1,5 @@
 import type { ToolExposure } from "@earendil-works/pi-coding-agent";
-import type { ShellPreference } from "../../../src/platform/types";
+import type { ShellPreference } from "../../../src/domain/shell";
 import type { ProcessInfo } from "../../../src/types";
 import type { ProcessProtocolAttention } from "./notifications";
 

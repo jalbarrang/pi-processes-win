@@ -106,7 +106,7 @@ suppresses.
 ### Immediate exits at start time
 
 `ProcessManager.start` waits up to `START_EXIT_GRACE_MS` (150ms,
-`src/manager/limits.ts`, overridable through the `startExitGraceMs` manager
+`src/application/limits.ts`, overridable through the `startExitGraceMs` manager
 option) for the spawned process to exit before returning. Healthy long-
 running starts pay the full window once and report `running`. A process that
 exits cleanly inside the window is reported with its final state (`Process
@@ -197,7 +197,7 @@ Each block shows the call chain and the notification it produces. "Emit" means
 a `CHANNELS.NOTIFICATION` payload with the shown attention; the delivery
 listener then sends it as a Pi message.
 
-`ProcessRuntimeController.finishLogs` appends final partial lines and awaits
+`ProcessSupervisor.finishLogs` appends final partial lines and awaits
 `ProcessLogStore.finish` before an `exited` or `killed` transition. Consequently,
 `process_ended` and its notification follow completed per-stream and combined
 log writes.
@@ -206,7 +206,7 @@ log writes.
 
 ```
 child process exits 0
-  ProcessRuntimeController.child.on("close")          src/manager/process-runtime-controller.ts
+  ProcessSupervisor.child.on("close")          src/application/supervisor.ts
     await finishLogs(managed)
       transition(managed, "exited")
       emit process_ended
@@ -225,7 +225,7 @@ Default: a turn. `onSuccess: "context"` downgrades to a context message.
 
 ```
 child process exits non-zero
-  ProcessRuntimeController child.on("close")
+  ProcessSupervisor child.on("close")
     transition(managed, "exited")
       emit process_ended
         handleProcessEnded
@@ -299,7 +299,7 @@ the recorded exit status.
 
 ```
 manager.kill SIGTERM grace period expires, process still alive
-  ProcessRuntimeController.kill                     src/manager/process-runtime-controller.ts
+  ProcessSupervisor.kill                     src/application/supervisor.ts
     endReason = "kill_timeout"; endTime = Date.now()
     transition(managed, "terminate_timeout")       (no process_ended emit — not exited/killed; emits processes_changed)
       returns KillResult { ok: false, reason: "timeout" }
@@ -396,5 +396,5 @@ The summary is always `context`.
   log-match rate limiting.
 - `extensions/processes/notification-sender.ts` — attention → Pi send options.
 - `extensions/processes/tools/notify.ts` — config normalization and defaults.
-- `src/manager/process-runtime-controller.ts` — `process_ended` emission,
+- `src/application/supervisor.ts` — `process_ended` emission,
   `terminate_timeout` non-emit, `close`/`error`/liveness paths.

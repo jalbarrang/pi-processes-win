@@ -1,6 +1,6 @@
 import type { EventBus } from "@earendil-works/pi-coding-agent";
 
-import type { ProcessManager } from "../../../src/manager";
+import type { ProcessManager } from "../../../src/facade/process-manager";
 import { buildDroppedOutputLine } from "../../shared/line-buffer";
 import {
   CHANNELS,

@@ -1,4 +1,4 @@
-import type { ProcessManager } from "../../../../src/manager";
+import type { ProcessManager } from "../../../../src/facade/process-manager";
 import { LIVE_STATUSES } from "../../../../src/types";
 import type {
   LogMatcherConfig,

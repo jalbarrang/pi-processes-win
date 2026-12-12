@@ -1,4 +1,4 @@
-import type { ProcessManager } from "../../../../src/manager";
+import type { ProcessManager } from "../../../../src/facade/process-manager";
 import type { ProcessesParamsType, WriteDetails } from "../schema";
 
 export function executeWrite(

@@ -3,14 +3,14 @@
 Native Windows support for **pi-processes**: manage background processes from Pi
 without blocking the conversation.
 
-This is a fork of [`aliou/pi-processes`](https://github.com/aliou/pi-processes)
-(MIT, see [`LICENSE`](LICENSE)). Upstream refuses to run on Windows because it
+This is a fork of [`aliou/pi-processes`]`https://github.com/aliou/pi-processes)
+`MIT, see [`LICENSE`]`LICENSE)). Upstream refuses to run on Windows because it
 relies on POSIX process groups; this fork puts that behaviour behind a small
 platform adapter and adds a Windows implementation, so the whole feature set
 works natively — no WSL, no Git Bash session required.
 
-See [Windows specifics](#windows-specifics) for what is different and
-[`spike/FINDINGS.md`](spike/FINDINGS.md) for the measurements behind each
+See [Windows specifics]`#windows-specifics) for what is different and
+[`spike/FINDINGS.md`]`spike/FINDINGS.md) for the measurements behind each
 decision.
 
 Manage background processes from Pi without blocking the conversation.
@@ -21,7 +21,7 @@ This extension lets Pi keep long-running commands alive while the conversation c
 
 When a task needs a long-running command, Pi can start it in the background by itself and keep helping with the rest of the work.
 
-[![Pi starts a long-running process and keeps working](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/agent-starts-processes.gif)](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/agent-starts-processes.mp4)
+[![Pi starts a long-running process and keeps working]`https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/agent-starts-processes.gif)]`https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/agent-starts-processes.mp4)
 
 That means Pi can, for example:
 
@@ -34,7 +34,7 @@ You can then inspect, pin, stop, or clear those processes from the UI.
 
 ## Installation
 
-From git (recommended until `pi-processes-win` is published to npm):
+From git `recommended until `pi-processes-win` is published to npm):
 
 ```bash
 pi install git:github.com/jalbarrang/pi-processes-win
@@ -52,8 +52,8 @@ pi -e extensions/processes/index.ts \
 
 Pi does not wait around for a background process. After it starts one, it keeps helping with the rest of the work and gets brought back automatically when something happens:
 
-- a readiness marker appears in the logs (a server prints "ready")
-- an error appears in the logs (a build prints a type error)
+- a readiness marker appears in the logs `a server prints "ready")
+- an error appears in the logs `a build prints a type error)
 - the process exits, whether it succeeded, failed, or was killed
 
 That is how Pi can start a dev server and then keep coding, or run a test watcher and react when a test fails, without sleeping or polling. If a watch fires too often, Pi can quiet it without restarting the process.
@@ -94,13 +94,13 @@ Without arguments, Pi shows a picker.
 
 Use `/ps:kill [id]` to stop a running process, and `/ps:clear` to remove finished entries from the panel and free their log storage.
 
-`/ps:kill` waits for the process to actually exit (or time out), so the result it reports reflects what happened. Without arguments, Pi shows a picker.
+`/ps:kill` waits for the process to actually exit `or time out), so the result it reports reflects what happened. Without arguments, Pi shows a picker.
 
 `/ps:clear` never touches live processes.
 
 ## Keep a status line in view
 
-Enable the status widget in `/ps:settings` to show a compact line below the editor. Live processes show as a status dot plus name; finished processes fold into `✓ N done`, `! N failed`, and `■ N killed` summaries (a recent failure stays visible by name until the next process starts). `+N more` overflow appears when the line does not fit.
+Enable the status widget in `/ps:settings` to show a compact line below the editor. Live processes show as a status dot plus name; finished processes fold into `✓ N done`, `! N failed`, and `■ N killed` summaries `a recent failure stays visible by name until the next process starts). `+N more` overflow appears when the line does not fit.
 
 It is disabled by default. The widget reflows on resize and clears itself when the process list is empty.
 
@@ -108,7 +108,7 @@ It is disabled by default. The widget reflows on resize and clears itself when t
 
 Use the `process` tool with `action: "write"` to send bytes to a running process's stdin. This is how you drive interactive servers, REPLs, and CLIs that expect input after they start.
 
-Pass `input` for the bytes to write, and set `end: true` to close stdin (for example to signal EOF to a waiting process).
+Pass `input` for the bytes to write, and set `end: true` to close stdin `for example to signal EOF to a waiting process).
 
 ## Adjust settings
 
@@ -121,26 +121,27 @@ Pi to apply project settings. Global and Memory settings remain available.
 Available settings include:
 
 - shell path override
-- blocking shell background patterns (`&`, `nohup`, `disown`, `setsid`) in bash calls, redirecting Pi to the process tool
+- blocking shell background patterns ``&`, `nohup`, `disown`, `setsid`) in bash calls, redirecting Pi to the process tool
 - status widget toggle
 - process panel size
 - log overlay size, history limits, follow mode, and auto-hide
 - dock default state and line count
-- tool exposure (`direct`, `model-only`, `codemode`, `deferred`, or `hidden`; Global tab only, applied on the next session start)
+- tool exposure ``direct`, `model-only`, `codemode`, `deferred`, or `hidden`; Global tab only, applied on the next session start)
 
 ## Platform support
 
 - macOS: supported
 - Linux: supported
-- Windows: supported (native, no WSL required)
+- Windows: supported natively (no WSL required)
 
 ### Windows specifics
 
-Background commands run through a shell chosen by the platform adapter
-(`src/platform/win32.ts`):
+Background commands run through a shell chosen by
+`src/infrastructure/shell/index.ts`, and process trees are terminated by
+`src/infrastructure/kill/index.ts`:
 
-1. `execution.shellPath`, when set (absolute path; the shell family is inferred
-   from the executable name)
+1. `execution.shellPath`, when set (absolute path; the family is inferred from
+   the executable name)
 2. Git Bash (`%ProgramFiles%\Git\bin\bash.exe`, or derived from `git.exe` on
    `PATH`)
 3. PowerShell 7 (`pwsh.exe`)
@@ -182,70 +183,70 @@ bun run test:windows
 
 Pi has several process, terminal, and background-task extensions. pi-processes focuses on explicit LLM-managed background processes, log inspection, watches that can wake the agent, and Pi UI surfaces for `/ps`, logs, dock, and status.
 
-See [pi.dev/packages](https://pi.dev/packages) for the full registry of Pi extensions.
+See [pi.dev/packages]`https://pi.dev/packages) for the full registry of Pi extensions.
 
 ### Background command managers
 
 These packages are closest when you want shell commands, dev servers, watchers, or logs to keep running while Pi continues the conversation.
 
-- [pi-background-tasks](https://pi.dev/packages/pi-background-tasks): durable background shell tasks plus delegated child Pi workflows.
-- [@99percentpeople/pi-background-tasks](https://pi.dev/packages/%4099percentpeople/pi-background-tasks): background commands and attachable PTY/TUI sessions, with SSH Remote integration.
-- [@richardgill/pi-background-bash](https://github.com/richardgill/pi-extensions/tree/main/extensions/background-bash): replaces `bash` with session-owned local process groups and adds `bash_process` for list, peek, and kill.
-- [pi-bash-bg](https://pi.dev/packages/pi-bash-bg): minimal `&` support for Pi's bash tool, detaching background processes and keeping output out of the context window.
-- [pi-tian-background-terminals](https://pi.dev/packages/pi-tian-background-terminals): replaces Pi's built-in Bash with automatic background yielding, completion notifications, and a `/ps` viewer.
-- [pi-better-background-tasks](https://pi.dev/packages/pi-better-background-tasks): durable background shell tasks, watchers, logs, and status inspection.
-- [pi-patty-bg-tasks](https://pi.dev/packages/pi-patty-bg-tasks): Claude Code-style background tasks with auto-backgrounding, attach, file-backed output, and cooperative steering.
-- [@mjakl/pi-processes](https://pi.dev/packages/%40mjakl/pi-processes): stripped-down pi-processes fork with the `process` tool, a single `/ps` overlay, a compact status line, and fewer commands/settings.
-- [@haemmid/pi-processes](https://pi.dev/packages/%40haemmid/pi-processes): pi-web-focused pi-processes fork for dev-server automation, with `ensure`, `restart`, and `wait` actions for Astro/Vite-style workflows.
-- [pi-processes-git-bash](https://pi.dev/packages/pi-processes-git-bash): pi-processes fork for Windows users through Git Bash.
+- [pi-background-tasks]`https://pi.dev/packages/pi-background-tasks): durable background shell tasks plus delegated child Pi workflows.
+- [@99percentpeople/pi-background-tasks]`https://pi.dev/packages/%4099percentpeople/pi-background-tasks): background commands and attachable PTY/TUI sessions, with SSH Remote integration.
+- [@richardgill/pi-background-bash]`https://github.com/richardgill/pi-extensions/tree/main/extensions/background-bash): replaces `bash` with session-owned local process groups and adds `bash_process` for list, peek, and kill.
+- [pi-bash-bg]`https://pi.dev/packages/pi-bash-bg): minimal `&` support for Pi's bash tool, detaching background processes and keeping output out of the context window.
+- [pi-tian-background-terminals]`https://pi.dev/packages/pi-tian-background-terminals): replaces Pi's built-in Bash with automatic background yielding, completion notifications, and a `/ps` viewer.
+- [pi-better-background-tasks]`https://pi.dev/packages/pi-better-background-tasks): durable background shell tasks, watchers, logs, and status inspection.
+- [pi-patty-bg-tasks]`https://pi.dev/packages/pi-patty-bg-tasks): Claude Code-style background tasks with auto-backgrounding, attach, file-backed output, and cooperative steering.
+- [@mjakl/pi-processes]`https://pi.dev/packages/%40mjakl/pi-processes): stripped-down pi-processes fork with the `process` tool, a single `/ps` overlay, a compact status line, and fewer commands/settings.
+- [@haemmid/pi-processes]`https://pi.dev/packages/%40haemmid/pi-processes): pi-web-focused pi-processes fork for dev-server automation, with `ensure`, `restart`, and `wait` actions for Astro/Vite-style workflows.
+- [pi-processes-git-bash]`https://pi.dev/packages/pi-processes-git-bash): pi-processes fork for Windows users through Git Bash.
 
 ### Terminal and shell replacements
 
 These packages are a better fit when you want a different shell substrate, PTY behavior, or platform-specific terminal support.
 
-- [pi-unified-exec](https://pi.dev/packages/pi-unified-exec): Codex-style long-lived shell sessions with stdin, PTY, REPL, SSH, dev-server, and disk-log support.
-- [pi-live-terminal](https://pi.dev/packages/pi-live-terminal): tmux-backed command runner with a live terminal widget.
-- [@aliaksei-raketski/pi-tmux-bash](https://pi.dev/packages/%40aliaksei-raketski/pi-tmux-bash): runs model-facing shell commands in managed tmux windows.
-- [@4fu/pi-pwsh](https://pi.dev/packages/%404fu/pi-pwsh): persistent PowerShell tasks for Pi on Windows, with ConPTY sessions and user requests.
-- [pi-pwsh-notify](https://pi.dev/packages/pi-pwsh-notify): PowerShell shell with background jobs and completion/server-ready notifications.
+- [pi-unified-exec]`https://pi.dev/packages/pi-unified-exec): Codex-style long-lived shell sessions with stdin, PTY, REPL, SSH, dev-server, and disk-log support.
+- [pi-live-terminal]`https://pi.dev/packages/pi-live-terminal): tmux-backed command runner with a live terminal widget.
+- [@aliaksei-raketski/pi-tmux-bash]`https://pi.dev/packages/%40aliaksei-raketski/pi-tmux-bash): runs model-facing shell commands in managed tmux windows.
+- [@4fu/pi-pwsh]`https://pi.dev/packages/%404fu/pi-pwsh): persistent PowerShell tasks for Pi on Windows, with ConPTY sessions and user requests.
+- [pi-pwsh-notify]`https://pi.dev/packages/pi-pwsh-notify): PowerShell shell with background jobs and completion/server-ready notifications.
 
 ### Monitors, schedulers, and visibility
 
 These packages are more about watching, waking, or surfacing process state than replacing pi-processes directly.
 
-- [pi-event-monitor](https://pi.dev/packages/pi-event-monitor): event-driven shell-stream and file watchers that wake the session on process exit, matching output, or file writes.
-- [pi-monitor-plugin](https://pi.dev/packages/pi-monitor-plugin): background jobs, monitors, loops, schedules, and idle-aware notifications.
-- [pi-tripwire](https://pi.dev/packages/pi-tripwire): footer visibility for agent-spawned localhost servers; not a process runner itself.
-- [@cortexkit/aft-pi](https://pi.dev/packages/%40cortexkit/aft-pi): broader Agent File Tools package that includes background bash tasks, PTY sessions, and output compression alongside code-analysis tools.
+- [pi-event-monitor]`https://pi.dev/packages/pi-event-monitor): event-driven shell-stream and file watchers that wake the session on process exit, matching output, or file writes.
+- [pi-monitor-plugin]`https://pi.dev/packages/pi-monitor-plugin): background jobs, monitors, loops, schedules, and idle-aware notifications.
+- [pi-tripwire]`https://pi.dev/packages/pi-tripwire): footer visibility for agent-spawned localhost servers; not a process runner itself.
+- [@cortexkit/aft-pi]`https://pi.dev/packages/%40cortexkit/aft-pi): broader Agent File Tools package that includes background bash tasks, PTY sessions, and output compression alongside code-analysis tools.
 
 ## Examples
 
-[`examples/`](./examples) has extension snippets you can copy to `~/.pi/agent/extensions/` and adapt. See [`examples/README.md`](./examples/README.md) for what each one does.
+[`examples/`]`./examples) has extension snippets you can copy to `~/.pi/agent/extensions/` and adapt. See [`examples/README.md`]`./examples/README.md) for what each one does.
 
 ## Feature demos
 
 **Watch a file-backed log and recover from an error**
 
-[![Watch a file-backed log and recover from an error](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/debug-from-log.gif)](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/debug-from-log.mp4)
+[![Watch a file-backed log and recover from an error]`https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/debug-from-log.gif)]`https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/debug-from-log.mp4)
 
 **Open the log overlay and inspect output**
 
-[![Open the log overlay and inspect output](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/inspect-logs.gif)](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/inspect-logs.mp4)
+[![Open the log overlay and inspect output]`https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/inspect-logs.gif)]`https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/inspect-logs.mp4)
 
 **Stop and clear processes**
 
-[![Stop and clear processes](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/stop-and-clear.gif)](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/stop-and-clear.mp4)
+[![Stop and clear processes]`https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/stop-and-clear.gif)]`https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/stop-and-clear.mp4)
 
 **Send input to a running process**
 
-[![Send input to a running process](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/send-input.gif)](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/send-input.mp4)
+[![Send input to a running process]`https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/send-input.gif)]`https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/send-input.mp4)
 
 ## Contributing
 
-For development, testing, docs generation, and extension internals, see [CONTRIBUTING.md](./CONTRIBUTING.md).
+For development, testing, docs generation, and extension internals, see [CONTRIBUTING.md]`./CONTRIBUTING.md).
 
 ## License
 
-MIT. Forked from [`aliou/pi-processes`](https://github.com/aliou/pi-processes);
-[`LICENSE`](LICENSE) carries both copyright lines. The demo recordings above are
+MIT. Forked from [`aliou/pi-processes`]`https://github.com/aliou/pi-processes);
+[`LICENSE`]`LICENSE) carries both copyright lines. The demo recordings above are
 hosted by the upstream project and show the unmodified Pi UI.

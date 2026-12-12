@@ -1,4 +1,4 @@
-import type { ProcessManager } from "../../../src/manager";
+import type { ProcessManager } from "../../../src/facade/process-manager";
 import type { KillResult } from "../../../src/types";
 import { LIVE_STATUSES } from "../../../src/types";
 import type { NotificationRegistry } from "../notifications/registry";
