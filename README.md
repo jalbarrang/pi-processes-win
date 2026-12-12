@@ -34,7 +34,13 @@ You can then inspect, pin, stop, or clear those processes from the UI.
 
 ## Installation
 
-From git `recommended until `pi-processes-win` is published to npm):
+From npm:
+
+```bash
+pi install npm:@jalbarrang/pi-processes-win
+```
+
+From git:
 
 ```bash
 pi install git:github.com/jalbarrang/pi-processes-win

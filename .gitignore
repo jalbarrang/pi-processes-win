@@ -50,3 +50,5 @@ vitest-results.json
 tests/evals/agent-dir/
 .agents/demos/
 .agents/plans/*.md
+
+*.tgz
