@@ -8,10 +8,6 @@ import { statusColor, statusDot } from "../../shared/ui";
 const MAX_PROCESS_NAME = 20;
 const DEFAULT_MAX_WIDTH = 200;
 
-/**
- * Color a process name by its status, matching the dot's color so the dot
- * and the name always agree.
- */
 function formatProcessName(process: ProcessInfo, theme: Theme): string {
   return theme.fg(
     statusColor(process),
@@ -19,11 +15,6 @@ function formatProcessName(process: ProcessInfo, theme: Theme): string {
   );
 }
 
-/**
- * Render one process as `dot name`. The dot glyph carries the status, so the
- * trailing state word is dropped — it only duplicated what the dot already
- * encodes and wasted columns.
- */
 function formatProcessLabel(process: ProcessInfo, theme: Theme): string {
   const dot = statusDot(process, true, theme);
   const name = formatProcessName(process, theme);
@@ -32,10 +23,6 @@ function formatProcessLabel(process: ProcessInfo, theme: Theme): string {
 
 type SummaryKind = "done" | "failed" | "killed";
 
-/**
- * The synthetic ProcessInfo makes statusDot draw the same glyph
- * (`✓` / `!` / `■`) the individual rows use.
- */
 const SUMMARY_TOKENS: Record<
   SummaryKind,
   { process: ProcessInfo; label: string }
@@ -77,14 +64,6 @@ function formatSummary(kind: SummaryKind, count: number, theme: Theme): string {
   return `${statusDot(process, false, theme)} ${theme.fg("dim", `${count} ${label}`)}`;
 }
 
-/**
- * Partition processes into:
- * - individual: live processes, plus failed/killed ids in `pendingTerminalIds`
- *   (a fresh failure stays visible by name until the next process starts)
- * - failed: folded failures (collapsed into one `! N failed` token)
- * - killed: folded kills (collapsed into one `■ N killed` token)
- * - exitedSuccess: clean exits (collapsed into one `✓ N done` token)
- */
 function partitionForStatusLine(
   processes: ProcessInfo[],
   pendingTerminalIds: ReadonlySet<string>,
@@ -99,7 +78,6 @@ function partitionForStatusLine(
   const killed: ProcessInfo[] = [];
   const exitedSuccess: ProcessInfo[] = [];
 
-  // Live first, then failed/killed, ordered naturally.
   const live = processes.filter((p) => LIVE_STATUSES.has(p.status));
   const finished = processes.filter((p) => !LIVE_STATUSES.has(p.status));
   finished.sort((a, b) => (b.endTime ?? 0) - (a.endTime ?? 0));
@@ -123,17 +101,6 @@ function partitionForStatusLine(
   return { individual, failed, killed, exitedSuccess };
 }
 
-/**
- * Render the single-line status widget shown below the editor.
- *
- * Lists managed processes (dot + name). Live processes are shown
- * individually; failed and killed processes stay individual while their id
- * is in `pendingTerminalIds` and fold into `! N failed` / `■ N killed`
- * summaries afterwards; successfully-exited processes collapse into a single
- * `✓ N done` summary. The dot glyph encodes status; the name is colored by
- * status tone. Returns an empty array when there are no processes so the
- * caller can clear the widget.
- */
 export function renderStatusWidget(
   processes: ProcessInfo[],
   theme: Theme,
@@ -152,8 +119,6 @@ export function renderStatusWidget(
   const separator = theme.fg("dim", "  ");
   const separatorLen = visibleWidth(separator);
 
-  // Build the full ordered list of display tokens: individual processes
-  // followed by the failed / killed / done summaries (if any).
   const tokens: string[] = [];
   for (const process of individual) {
     tokens.push(formatProcessLabel(process, theme));
@@ -168,7 +133,6 @@ export function renderStatusWidget(
     tokens.push(formatSummary("done", exitedSuccess.length, theme));
   }
 
-  // Fit tokens to width, with "+N more" overflow.
   const parts: string[] = [];
   let currentLen = prefixLen;
   let includedCount = 0;
@@ -196,7 +160,6 @@ export function renderStatusWidget(
     includedCount++;
   }
 
-  // Width too small for even one entry: show the first token anyway.
   if (includedCount === 0) {
     parts.push(tokens[0] as string);
   }

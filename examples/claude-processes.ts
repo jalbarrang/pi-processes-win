@@ -1,30 +1,3 @@
-/**
- * Example extension: Claude-oriented process tools (`Bash`, `Monitor`).
- *
- * Copy this file to ~/.pi/agent/extensions/claude-processes.ts. It requires
- * the core pi-processes extension: both tools run their processes through the
- * `processes:command:start` / `processes:command:kill` protocol channels and
- * stream logs through `processes:logs:*`, so every Claude-oriented process is
- * visible and controllable in /ps and killed at session shutdown.
- *
- * Implements the design in
- * https://github.com/aliou/pi-processes/issues/110:
- *
- * - `Bash` runs a command, either foreground (blocks until exit, returns the
- *   output tail, errors on failure/timeout/abort) or background
- *   (`run_in_background`, returns immediately with the process id and log
- *   paths; completion arrives via the core lifecycle notification).
- * - `Monitor` starts a long-running command and streams its output as
- *   context-level messages ("this is process output, not user input"),
- *   batched at most once per second and capped at 20 messages per minute.
- *   Completion arrives via the core lifecycle notification.
- *
- * Known limitation (see the issue's gap analysis): the core extension
- * registers default lifecycle notifications for every protocol-started
- * process, so a foreground Bash result is followed by a duplicate "process
- * ended" message. The issue proposes an optional `notify` field on the start
- * payload to suppress it; pass it through here once the core supports it.
- */
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 
@@ -76,7 +49,6 @@ interface MonitorState {
   suppressedInWindow: number;
 }
 
-// biome-ignore lint/suspicious/noControlCharactersInRegex: matches ANSI escape sequences in process output
 const ANSI_PATTERN = /\x1B\[[0-9;?]*[ -/]*[@-~]/g;
 
 function processName(command: string, prefix: string): string {
@@ -181,11 +153,6 @@ type EndOutcome =
   | { kind: "timeout" }
   | { kind: "aborted" };
 
-/**
- * Wait for a process to end. Subscribes to the ENDED broadcast plus a poll
- * safety net, because the start reply and listener registration are not
- * atomic: a command that exits immediately could end in between.
- */
 function waitForEnd(
   events: {
     on: (channel: string, handler: (data: unknown) => void) => () => void;
@@ -265,7 +232,7 @@ const monitorParameters = Type.Object({
 });
 
 export default function claudeProcesses(pi: ExtensionAPI) {
-  const monitors = new Map<string, MonitorState>(); // By subscriber id.
+  const monitors = new Map<string, MonitorState>();
 
   const flushMonitor = (state: MonitorState) => {
     if (state.flushTimer) {
@@ -274,7 +241,6 @@ export default function claudeProcesses(pi: ExtensionAPI) {
     }
     if (state.pending.length === 0) return;
 
-    // Mirror the core log-match cap: at most 20 messages per 60s window.
     const now = Date.now();
     if (now - state.windowStart > 60_000) {
       state.windowStart = now;
@@ -317,7 +283,7 @@ export default function claudeProcesses(pi: ExtensionAPI) {
         display: true,
         details: { processId: state.processId },
       },
-      // Context-level: appended without waking the agent.
+
       { triggerTurn: false },
     );
   };
@@ -397,7 +363,7 @@ export default function claudeProcesses(pi: ExtensionAPI) {
 
       if (outcome.kind !== "ended") {
         await requestKill(pi.events, info.id);
-        // Give the stop a moment to land, then report whatever was printed.
+
         await waitForEnd(pi.events, info.id, 4000);
         const tail = outputTail(pi.events, info.id);
         const reason =
@@ -491,6 +457,6 @@ export default function claudeProcesses(pi: ExtensionAPI) {
     },
   });
 
-  void offChunk; // Session-scoped: stays registered for the whole session.
+  void offChunk;
   void offEnded;
 }

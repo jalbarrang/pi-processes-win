@@ -35,7 +35,6 @@ function makeProcess(overrides: Partial<ProcessInfo> = {}): ProcessInfo {
   };
 }
 
-// `theme.fg(color, text)` -> `{color:text}` makes assertions trivial.
 const theme = {
   fg: (color: string, text: string) => `{${color}:${text}}`,
   bg: (_color: string, text: string) => text,

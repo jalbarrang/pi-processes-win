@@ -416,9 +416,8 @@ describe("executeOutput", () => {
   });
 
   it("preserves multibyte UTF-8 suffix when truncating", () => {
-    // Construct a line where the byte limit falls inside a multibyte character.
     const prefix = "a".repeat(MAX_OUTPUT_BYTES - 8);
-    const suffix = "é".repeat(100); // 2 bytes each
+    const suffix = "é".repeat(100);
     const manager = mockManager({
       stdout: [`${prefix}${suffix}`],
       stderr: [],
@@ -535,10 +534,6 @@ describe("executeOutput", () => {
   });
 });
 
-/**
- * Return the content text before the footer block so stream-filtering
- * assertions are not confused by the labeled log-path footer.
- */
 function contentBeforeFooter(content: string): string {
   const footerIdx = content.indexOf("\n[");
   return footerIdx === -1 ? content : content.slice(0, footerIdx);

@@ -1,16 +1,3 @@
-/**
- * Host renderCall contract coverage.
- *
- * The two hosts that load this extension invoke `renderCall` with different,
- * documented argument orders:
- *
- * - pi (earendil-works/pi): (args, theme, context) — the theme is a pi Theme
- *   class instance (modes/interactive/components/tool-execution.ts).
- * - oh-my-pi (can1357/oh-my-pi): (args, options, theme) — options is a plain
- *   { expanded, isPartial, spinnerFrame? } object (docs/extensions.md).
- *
- * renderProcessCall must render under both orders.
- */
 import type {
   ExtensionAPI,
   Theme,
@@ -27,14 +14,12 @@ import { registerProcessTool } from "./index";
 type RenderCallFn = NonNullable<ToolDefinition["renderCall"]>;
 type RenderCallFnContext = Parameters<RenderCallFn>[2];
 
-/** The normalized renderer accepts both host argument orders. */
 type HostRenderCall = (
   args: Parameters<RenderCallFn>[0],
   second: Theme | RenderCallFnContext,
   third?: RenderCallFnContext | Theme,
 ) => ReturnType<RenderCallFn>;
 
-/** Theme-like object, as passed by host Pi/OMP package copies. */
 const theme = {
   fg: (_color: string, text: string) => text,
   bold: (text: string) => text,

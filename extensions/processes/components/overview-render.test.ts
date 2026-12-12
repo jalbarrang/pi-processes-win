@@ -10,7 +10,6 @@ const theme = {
   bold: (t: string) => t,
 } as unknown;
 
-/** Strip ANSI escape sequences without a literal ESC control char in source. */
 const ESC = String.fromCharCode(27);
 const ANSI = new RegExp(`${ESC}\\[[0-9;]*m`, "g");
 function stripAnsi(line: string): string {
@@ -53,7 +52,6 @@ function makeProcess(overrides: Partial<ProcessInfo> = {}): ProcessInfo {
   };
 }
 
-/** EventBus fake that replies synchronously to request/command channels. */
 function makeEvents(processes: ProcessInfo[] = [], outputLines: string[] = []) {
   const listeners: Record<string, Array<(payload: never) => void>> = {};
   const pinCalls: (string | null)[] = [];
@@ -191,7 +189,7 @@ describe("overview panel render width safety", () => {
 
     const titleStart = plain[titleIdx].indexOf(title);
     const descStart = plain[descIdx].indexOf(description);
-    // Centered => border(1) + floor((contentWidth - textWidth) / 2).
+
     expect(titleStart).toBe(1 + Math.floor((contentWidth - title.length) / 2));
     expect(descStart).toBe(
       1 + Math.floor((contentWidth - description.length) / 2),
@@ -199,9 +197,6 @@ describe("overview panel render width safety", () => {
   });
 
   it("empty state stays centered when theme.fg emits ANSI escape codes", () => {
-    // A theme whose fg wraps text in ANSI codes. visibleWidth() must ignore
-    // the escape codes; .length-based centering (the EmptyState bug) would
-    // shift content left.
     const ansiTheme = {
       fg: (_c: string, t: string) => `\x1b[38;5;245m${t}\x1b[0m`,
       bg: (_c: string, t: string) => t,
@@ -222,8 +217,7 @@ describe("overview panel render width safety", () => {
     const width = 112;
     const contentWidth = width - 2;
     const lines = component.render(width);
-    // Strip ANSI to inspect visible positions reliably (slicing the raw string
-    // would mangle escape codes).
+
     const plain = lines.map(stripAnsi);
     const title = "No managed processes";
     const description = "Start one with the process tool, then reopen /ps";
@@ -234,8 +228,7 @@ describe("overview panel render width safety", () => {
 
     const titleStart = plain[titleIdx].indexOf(title);
     const descStart = plain[descIdx].indexOf(description);
-    // Panel adds a 1-char border on each side, so the body content starts at
-    // col 1. Centered => border(1) + floor((contentWidth - textWidth) / 2).
+
     expect(titleStart).toBe(1 + Math.floor((contentWidth - title.length) / 2));
     expect(descStart).toBe(
       1 + Math.floor((contentWidth - description.length) / 2),
@@ -258,7 +251,7 @@ describe("overview panel render width safety", () => {
       config: makeConfig() as never,
       onClose: () => {},
     });
-    // Switch filter to "finished" so the running process is hidden.
+
     component.handleInput("f");
     component.handleInput("f");
     const lines = component.render(112);
@@ -285,16 +278,14 @@ describe("overview panel render width safety", () => {
       onClose: () => {},
     });
 
-    // First enter: pin proc_1.
     component.handleInput("\r");
     await Promise.resolve();
     await Promise.resolve();
     expect(events.pinCalls).toEqual(["proc_1"]);
-    // Footer should now offer "unpin".
+
     let footer = component.render(112).join("\n");
     expect(footer).toContain("unpin");
 
-    // Second enter: unpin (id: null).
     component.handleInput("\r");
     await Promise.resolve();
     await Promise.resolve();
@@ -326,7 +317,7 @@ describe("overview panel render width safety", () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(events.pinCalls).toEqual(["proc_1"]);
-    // The pinned row should render the marker.
+
     const lines = component.render(112);
     const body = lines.map(stripAnsi);
     const row = body.find((l) => l.includes("proc_1"));
@@ -482,9 +473,6 @@ describe("overview panel render width safety", () => {
   });
 
   it("defaults the preview to the newest output page (newest-first)", () => {
-    // More lines than the fixed preview height (PREVIEW_HEIGHT = 8) so the
-    // newest-first default is observable: selecting/opening lands on the
-    // last page, not the first (oldest) page.
     const lines = Array.from({ length: 12 }, (_, i) => `out line ${i + 1}`);
     const processes = [
       makeProcess({ id: "proc_1", name: "dev", status: "running" }),
@@ -503,11 +491,11 @@ describe("overview panel render width safety", () => {
     });
 
     const body = component.render(112).map(stripAnsi).join("\n");
-    // Newest page is lines 5-12 (12 total, height 8 -> start at 12-8=4 -> 5-12).
+
     expect(body).toContain("5-12 of 12");
     expect(body).toContain("out line 12");
     expect(body).toContain("out line 5");
-    // The oldest lines (1-4) are off the newest page.
+
     expect(body).not.toContain("out line 4");
     expect(body).not.toContain("out line 1 ");
   });
@@ -597,7 +585,6 @@ function makeFooterComponent(tuiOverrides: object = {}) {
   });
 }
 
-/** Width the full overview hint list fits in. */
 const TERMINAL_WIDTH = 112;
 
 describe("overview shortcuts overlay", () => {

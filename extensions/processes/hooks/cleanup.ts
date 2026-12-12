@@ -29,8 +29,6 @@ export function registerCleanupHook(
     if (shuttingDown) return;
     shuttingDown = true;
 
-    // Close any open overview panels first so they stop listening to events
-    // before the manager and protocol handlers are torn down.
     deps.disposeOverlays?.();
 
     for (const dispose of deps.disposers ?? []) {

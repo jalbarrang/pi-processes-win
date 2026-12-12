@@ -41,10 +41,8 @@ import {
 } from "../client";
 import { OverviewPanel } from "./overview-panel";
 
-/** Sort mode for the overview list. */
 export type OverviewSort = "status" | "started" | "name";
 
-/** Filter mode for the overview list. */
 export type OverviewFilter = "all" | "running" | "finished";
 
 export const OVERVIEW_SORTS: OverviewSort[] = ["status", "started", "name"];
@@ -75,13 +73,6 @@ const PREVIEW_HEIGHT = 8;
 
 type Mode = "normal" | "filter-typing";
 
-/**
- * Full-screen overview of managed processes. Replaces the editor while open.
- *
- * Uses `pi.events` exclusively (no direct manager access) so it can be split
- * out of the core extension later without changes. Selection survives list
- * refreshes by remembering the selected process id and re-finding its index.
- */
 export class OverviewComponent implements Component {
   private processes: ProcessInfo[] = [];
   private selectedIndex = 0;
@@ -100,7 +91,7 @@ export class OverviewComponent implements Component {
   private runningProcessCount = 0;
   private readonly disposers: Array<() => void> = [];
   private disposed = false;
-  /** Disposer for the "?" shortcuts overlay, when open. */
+
   private shortcutsHelp: (() => void) | null = null;
 
   constructor(private readonly opts: OverviewOptions) {
@@ -133,10 +124,6 @@ export class OverviewComponent implements Component {
     return panel.render(width);
   }
 
-  /**
-   * Key dispatch for normal mode, keyed by parsed key id. Close keys are
-   * handled in `handleInput` before the table is consulted.
-   */
   private readonly keyActions: Record<string, () => void> = {
     [Key.down]: () => this.moveSelection(1),
     [Key.up]: () => this.moveSelection(-1),
@@ -312,10 +299,7 @@ export class OverviewComponent implements Component {
     }
 
     const available = this.previewHeight();
-    // Follow-tail: if the view was already pinned to the newest page (or the
-    // caller asked for newest), keep it there after reloading so new output
-    // scrolls into view. Otherwise preserve the user's scroll position so a
-    // deliberate K-scroll-up is not yanked back by the next output batch.
+
     const follow = align === "newest" || this.isFollowingTail();
 
     const lines = requestCombinedOutput(
@@ -388,12 +372,10 @@ export class OverviewComponent implements Component {
     const selected = this.selectedProcess();
     if (!selected) return;
     requestKill(this.opts.events, selected.id);
-    // CHANNELS.CHANGED re-renders on kill completion.
   }
 
   private clearFinished(): void {
     requestClear(this.opts.events);
-    // CHANNELS.CHANGED re-renders on clear completion.
   }
 
   private async pinSelected(): Promise<void> {
@@ -440,11 +422,6 @@ export class OverviewComponent implements Component {
     this.opts.onClose();
   }
 
-  /**
-   * Open the "?" shortcuts overlay on top of the overview. While open it
-   * captures input; closing it restores focus here. Disposed with the
-   * overview so a background close cannot leave it behind.
-   */
   private openShortcutsHelp(): void {
     if (this.shortcutsHelp) return;
     this.shortcutsHelp = showShortcutsOverlay(this.opts.tui, {
@@ -604,8 +581,6 @@ export class OverviewComponent implements Component {
     const dim = (value: string) => t.fg("dim", value);
     const sep = dim("  ");
 
-    // Leading marker: ◆ for the pinned process, a space otherwise, so every
-    // row aligns with no offset when nothing is pinned.
     const marker = this.pinnedId === process.id ? t.fg("accent", "◆") : " ";
     const cursor = selected ? t.fg("accent", "›") : " ";
     const shownName = selected ? t.bold(t.fg("accent", name)) : name;
@@ -649,16 +624,12 @@ export class OverviewComponent implements Component {
       total > available
         ? `  ${start + 1}-${Math.min(start + available, total)} of ${total}  (J/K scroll)`
         : "";
-    // Keep the overview stable while moving between processes. A short log
-    // still reserves the page-hint row that a longer log uses for scrolling.
+
     body.push(truncateToWidth(dim(pageHint), width, "", true));
     return body;
   }
 
   private previewHeight(): number {
-    // Fixed, bounded preview size. We deliberately do NOT size from the
-    // terminal height — the overview is a compact panel, not a full-screen
-    // log viewer (use /ps:logs for that).
     return PREVIEW_HEIGHT;
   }
 
@@ -681,7 +652,6 @@ export class OverviewComponent implements Component {
     );
   }
 
-  /** Footer hint list for the overview. */
   private overviewHints(): ShortcutHint[] {
     return [
       { key: "j/k", label: "move" },
@@ -697,7 +667,6 @@ export class OverviewComponent implements Component {
     ];
   }
 
-  /** Groups for the "?" shortcuts overlay. */
   private shortcutGroups(): ShortcutGroup[] {
     return [
       {
@@ -737,7 +706,6 @@ function formatColoredStatusShort(process: ProcessInfo, theme: Theme): string {
   return theme.fg(statusColor(process), formatStatusShort(process));
 }
 
-/** Sort + filter view used by the overview. Pure, unit-testable. */
 export function applyOverviewView(
   processes: ProcessInfo[],
   sort: OverviewSort,

@@ -29,20 +29,6 @@ const STDERR_TRUNCATION_MARKER =
 const COMBINED_TRUNCATION_MARKER =
   "2:[log truncated at 64 MB — earlier output discarded]\n";
 
-/**
- * Stores process log files on disk and enforces a per-file size cap.
- *
- * The log directory is created lazily: constructing a store without an
- * explicit `logDir` does not touch the filesystem, so a session that never
- * starts a process leaves no temp directory behind. An explicit `logDir` is
- * also no longer created eagerly at construction; it is created on first use.
- *
- * Each file holds a single window of history. When a file exceeds
- * {@link MAX_LOG_FILE_BYTES} it is truncated to zero and writing restarts
- * from a marker line, so `stdout.log`, `stderr.log`, and `combined.log` can
- * hold different windows of history after a breach. `combined.log` is what
- * the UI reads; the per-stream files are what the agent greps.
- */
 export class ProcessLogStore {
   private logDir: string | null = null;
   private readonly explicitLogDir: string | undefined;
@@ -126,9 +112,7 @@ export class ProcessLogStore {
   ): void {
     const tag = source === "stdout" ? "1" : "2";
     const data = `${tag}:${line}\n`;
-    // The marker must carry a stream tag, or getCombinedOutput will parse it
-    // as untagged stdout. Use the stderr tag so it renders with the warning
-    // tone in the dock and overlay.
+
     this.writers.get(file)?.append(data);
   }
 
@@ -211,8 +195,7 @@ export class ProcessLogStore {
           const suffix = decodeUtf8Bounded(populated, MAX_TAIL_READ_BYTES);
           return [`${TAIL_TRUNCATION_PREFIX}${suffix}`];
         }
-        // The read began in the middle of a logical line. Dropping through
-        // its newline also removes any partial UTF-8 code point at the start.
+
         const partial = alignUtf8Start(populated.subarray(0, firstNewline));
         if (partial.length > 0) {
           partialFirstLine = partial;
@@ -301,7 +284,7 @@ export class ProcessLogStore {
       rmSync(paths.stderrFile, { force: true });
       rmSync(paths.combinedFile, { force: true });
     } catch (_error) {
-      void _error; // Intentionally ignored
+      void _error;
     }
   }
 
@@ -312,7 +295,7 @@ export class ProcessLogStore {
     try {
       rmSync(this.logDir, { recursive: true, force: true });
     } catch (_error) {
-      void _error; // Intentionally ignored
+      void _error;
     }
     this.logDir = null;
   }

@@ -6,28 +6,22 @@
       "type": "object",
       "properties": {
         "execution": {
-          "$ref": "#/definitions/ExecutionConfig",
-          "description": "Process execution settings."
+          "$ref": "#/definitions/ExecutionConfig"
         },
         "interception": {
-          "$ref": "#/definitions/InterceptionConfig",
-          "description": "Shell-command interception settings."
+          "$ref": "#/definitions/InterceptionConfig"
         },
         "processList": {
-          "$ref": "#/definitions/ProcessListConfig",
-          "description": "Process overview and log viewport settings."
+          "$ref": "#/definitions/ProcessListConfig"
         },
         "output": {
-          "$ref": "#/definitions/OutputConfig",
-          "description": "Process output retention settings."
+          "$ref": "#/definitions/OutputConfig"
         },
         "follow": {
-          "$ref": "#/definitions/FollowConfig",
-          "description": "Live log follow behavior."
+          "$ref": "#/definitions/FollowConfig"
         },
         "widget": {
-          "$ref": "#/definitions/WidgetConfig",
-          "description": "Dock and status widget settings."
+          "$ref": "#/definitions/WidgetConfig"
         },
         "toolExposure": {
           "$ref": "#/definitions/ToolExposure"
@@ -49,19 +43,16 @@
           "description": "Config schema version, stamped by migrations. Current version: 0.10.6."
         }
       },
-      "additionalProperties": false,
-      "description": "User-facing pi-processes settings stored on disk.\n\nThe reserved `$schema` and `version` keys are owned by the config loader and injected into schema.json by `pi-settings-schema`."
+      "additionalProperties": false
     },
     "ExecutionConfig": {
       "type": "object",
       "properties": {
         "shellPath": {
-          "type": "string",
-          "description": "Absolute shell executable used to run process commands."
+          "type": "string"
         },
         "shellKind": {
-          "$ref": "#/definitions/ShellPreference",
-          "description": "Shell family to prefer when `shellPath` is unset.\n\n`auto` uses Git Bash (same substrate as pi's bash tool on Windows), then PowerShell 7, Windows PowerShell, and cmd.exe. Pin one to make commands predictable, or to avoid bash syntax on a PowerShell-only machine."
+          "$ref": "#/definitions/ShellPreference"
         }
       },
       "additionalProperties": false
@@ -75,8 +66,7 @@
           "type": "string",
           "const": "auto"
         }
-      ],
-      "description": "Preference for which shell family to prefer on this machine."
+      ]
     },
     "ShellKind": {
       "type": "string",
@@ -91,8 +81,7 @@
       "type": "object",
       "properties": {
         "blockBackgroundCommands": {
-          "type": "boolean",
-          "description": "Block shell background patterns and redirect the agent to the process tool."
+          "type": "boolean"
         }
       },
       "additionalProperties": false
@@ -101,12 +90,10 @@
       "type": "object",
       "properties": {
         "maxPreviewLines": {
-          "type": "number",
-          "description": "Maximum log rows displayed in the overview preview and logs overlay."
+          "type": "number"
         },
         "maxVisibleProcesses": {
-          "type": "number",
-          "description": "Maximum process rows displayed in the overview before scrolling."
+          "type": "number"
         }
       },
       "additionalProperties": false
@@ -115,16 +102,13 @@
       "type": "object",
       "properties": {
         "defaultTailLines": {
-          "type": "number",
-          "description": "Default number of recent lines returned by the process output action."
+          "type": "number"
         },
         "maxOutputLines": {
-          "type": "number",
-          "description": "Maximum lines retained by process log interfaces."
+          "type": "number"
         },
         "maxOutputBytes": {
-          "type": "number",
-          "description": "Maximum bytes retained by each process log interface."
+          "type": "number"
         }
       },
       "additionalProperties": false
@@ -133,12 +117,10 @@
       "type": "object",
       "properties": {
         "enabledByDefault": {
-          "type": "boolean",
-          "description": "Open process log interfaces in follow mode by default."
+          "type": "boolean"
         },
         "autoHideOnFinish": {
-          "type": "boolean",
-          "description": "Hide process log interfaces when all managed processes finish."
+          "type": "boolean"
         }
       },
       "additionalProperties": false
@@ -147,8 +129,7 @@
       "type": "object",
       "properties": {
         "showStatusWidget": {
-          "type": "boolean",
-          "description": "Show a one-line process summary below the editor."
+          "type": "boolean"
         },
         "dockDefaultState": {
           "type": "string",
@@ -156,12 +137,10 @@
             "closed",
             "collapsed",
             "expanded"
-          ],
-          "description": "Initial visibility of the process dock."
+          ]
         },
         "dockHeight": {
-          "type": "number",
-          "description": "Number of log rows displayed in the expanded process dock."
+          "type": "number"
         }
       },
       "additionalProperties": false

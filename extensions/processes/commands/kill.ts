@@ -16,15 +16,6 @@ import {
 } from "../../shared/ui";
 import { requestKill, requestProcess, requestProcessList } from "../client";
 
-/**
- * Register `/ps:kill`.
- *
- * Stops a running managed process via the kill protocol channel. With no
- * argument it picks a target from the live processes (or kills the sole
- * running one outright); with an explicit id it stops that one. The dock
- * auto-unpins a killed focused process on the next processes-changed tick, so
- * this command does not touch the dock directly.
- */
 export function registerKillCommand(pi: ExtensionAPI): void {
   const events = pi.events;
   pi.registerCommand("ps:kill", {

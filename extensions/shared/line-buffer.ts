@@ -26,7 +26,6 @@ export function trimToBudget<T>(
   for (let index = out.length - 1; index >= 0; index--) {
     bytes += Buffer.byteLength(textOf(out[index]), "utf-8");
     if (bytes > maxBytes) {
-      // Keep the newest line even when it alone exceeds the whole budget.
       return index === out.length - 1 ? out.slice(index) : out.slice(index + 1);
     }
   }

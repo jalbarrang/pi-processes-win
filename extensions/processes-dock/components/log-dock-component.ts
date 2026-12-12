@@ -66,12 +66,6 @@ export function renderLogDock(
 
 const SIDE_PADDING = 1;
 
-/**
- * Render the dock as a minimal panel: a top bar with the title (no side
- * padding), an optional full-width rule between the process strip and the
- * logs, and a single space of side padding for the body lines. No bottom
- * border so the dock opens cleanly into the editor below.
- */
 function renderMinimalBox(
   title: string,
   body: Component,
@@ -82,7 +76,6 @@ function renderMinimalBox(
   const dim = (text: string) => theme.fg("dim", text);
   const lines: string[] = [];
 
-  // Top bar: no side padding, title sits after a small "── " flourish.
   const label = `── ${title} `;
   const labelWidth = visibleWidth(label);
   if (labelWidth >= width) {
@@ -96,7 +89,6 @@ function renderMinimalBox(
   const bodyLines = body.render(innerWidth);
 
   if (!withProcessStrip) {
-    // Collapsed mode: body is just log preview lines.
     for (const line of bodyLines) {
       const log = truncateToWidth(line, innerWidth, "", true);
       lines.push(`${pad}${log}${pad}`);
@@ -104,7 +96,6 @@ function renderMinimalBox(
     return lines;
   }
 
-  // Expanded mode: first body line is the process strip, the rest are logs.
   if (bodyLines.length > 0) {
     const strip = truncateToWidth(bodyLines[0], innerWidth, "", true);
     lines.push(`${pad}${strip}${pad}`);
@@ -125,8 +116,6 @@ function buildCollapsedBody(
   snapshot: LogDockSnapshot,
   theme: Theme,
 ): Component {
-  // Collapsed dock is intentionally minimal: just the header and a short
-  // log preview. No process strip.
   return new LinesComponent((width) =>
     renderCollapsedLogLines(snapshot, theme, width),
   );
@@ -204,8 +193,6 @@ function renderProcessStrip(
       snapshot.pinnedProcess?.id !== process.id,
   );
 
-  // Show live and failed/killed processes individually; collapse only
-  // exited-success into a single summary token.
   const exitedSuccess: ProcessInfo[] = [];
   const shown: ProcessInfo[] = [];
   for (const process of finished) {

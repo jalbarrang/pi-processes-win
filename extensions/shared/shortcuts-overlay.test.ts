@@ -15,7 +15,7 @@ const theme = {
 } as unknown as Theme;
 
 const ESC = String.fromCharCode(27);
-/** Width wide enough to render the fixture groups untruncated. */
+
 const PANEL_WIDTH = 48;
 const CTRL_C = String.fromCharCode(3);
 
@@ -33,7 +33,6 @@ const groups: ShortcutGroup[] = [
   },
 ];
 
-/** Strip the test theme's bg-pill markers for plain-text assertions. */
 function stripPill(line: string): string {
   return line.replace(/\[_|\]/g, "");
 }
@@ -55,11 +54,10 @@ describe("ShortcutsOverlayComponent", () => {
     const lines = component.render(PANEL_WIDTH).map(stripPill);
     const rendered = lines.join("\n");
 
-    // Title centered in the top border.
     expect(lines[0]).toContain("keybinds");
-    // Close pill on the first body row.
+
     expect(lines[1]).toContain("esc close");
-    // Group headers and their rows.
+
     expect(rendered).toContain("scrolling");
     expect(rendered).toContain("view");
     expect(rendered).toContain("j / k");
@@ -69,13 +67,12 @@ describe("ShortcutsOverlayComponent", () => {
 
   it("aligns all descriptions in one column shared across groups", () => {
     const { component } = makeComponent();
-    const lines = component.render(PANEL_WIDTH).map(stripPill).slice(2); // drop title row
+    const lines = component.render(PANEL_WIDTH).map(stripPill).slice(2);
 
     const descriptionCol = "line up / down".length;
     const indexOf = (text: string) =>
       lines.find((line) => line.includes(text))?.indexOf(text) ?? -1;
 
-    // Every description starts at the same column.
     const columns = [
       indexOf("line up / down"),
       indexOf("half page up / down"),
@@ -91,7 +88,7 @@ describe("ShortcutsOverlayComponent", () => {
     const lines = component.render(PANEL_WIDTH).map(stripPill);
     const scrolling = lines.findIndex((line) => line.includes("scrolling"));
     const view = lines.findIndex((line) => line.includes("view"));
-    // scrolling group: header + 2 rows, then one blank line before "view".
+
     const separator = lines[scrolling + 3] ?? "";
     expect(separator.slice(1, -1).trim()).toBe("");
     expect(view).toBe(scrolling + 4);
@@ -114,7 +111,7 @@ describe("ShortcutsOverlayComponent", () => {
 
   it("never renders a line wider than the requested width", () => {
     const { component } = makeComponent();
-    // Strip SGR escapes without a literal ESC control char in the regex.
+
     const CSI = String.fromCharCode(27);
     const SGR = new RegExp(`${CSI}\\[[0-9;]*m`, "g");
     for (const width of [80, 60, 48, 40, 36]) {
@@ -177,13 +174,11 @@ describe("showShortcutsOverlay", () => {
     const options = shown[0]?.options as { anchor: string };
     expect(options.anchor).toBe("center");
 
-    // Dismissing through the component routes to the same single hide.
     const component = shown[0]?.component as ShortcutsOverlayComponent;
     component.handleInput(`${ESC}`);
     expect(hide).toHaveBeenCalledTimes(1);
     expect(requestRender).toHaveBeenCalled();
 
-    // The returned disposer is idempotent.
     dispose();
     dispose();
     expect(hide).toHaveBeenCalledTimes(1);

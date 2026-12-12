@@ -26,13 +26,6 @@ import type {
 } from "./types";
 
 export interface NotificationServiceDeps {
-  /**
-   * Event bus used to fan out notification events on CHANNELS.NOTIFICATION.
-   * The service never calls pi.sendMessage directly; a core delivery listener
-   * converts the emitted payload into a persisted custom message. This keeps
-   * notification flow event-driven and lets UI extensions observe the same
-   * events (e.g. for log-match highlighting).
-   */
   events: EventBus;
   manager: ProcessManager;
   registry: NotificationRegistry;
@@ -61,9 +54,6 @@ export function createNotificationService(deps: NotificationServiceDeps): {
     if (disposed) return;
 
     if (event.type === "process_ended") {
-      // Defer to a macrotask so that executeStart can mark immediate exits as
-      // start-reported before we read the registry. manager.start() may
-      // synchronously emit process_ended for missing_pid.
       setImmediate(() => {
         if (disposed) return;
         handleProcessEnded(event.info);

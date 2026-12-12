@@ -1,5 +1,3 @@
-// Shell AST helpers. Duplicated from pi-toolchain since cross-extension imports are not allowed.
-
 import type {
   Command,
   ParamExp,
@@ -10,12 +8,6 @@ import type {
   WordPart,
 } from "@aliou/sh";
 
-/**
- * Resolve a Word node to its literal string value.
- * Concatenates Literal, SglQuoted, and simple DblQuoted parts.
- * For parts containing parameter expansions, command substitutions, etc.,
- * includes the raw text representation (e.g. `$VAR`).
- */
 export function wordToString(word: Word): string {
   return word.parts.map(partToString).join("");
 }
@@ -49,11 +41,6 @@ function partToString(part: WordPart): string {
   }
 }
 
-/**
- * Render a raw text representation of a ParamExp node (e.g. `$VAR`,
- * `${VAR:-default}`, `${#ARR[@]}`). Close to surface syntax, intended
- * for display and command-name detection rather than exact round-trips.
- */
 function paramExpToString(part: ParamExp): string {
   const name = part.param.value;
   if (part.short) return `$${name}`;
@@ -86,10 +73,6 @@ function paramExpToString(part: ParamExp): string {
   return `\${${prefix}${name}${index}${suffix}}`;
 }
 
-/**
- * Walk the AST and call `callback` for every SimpleCommand found at any
- * nesting depth. Returns early if callback returns `true`.
- */
 export function walkCommands(
   node: Program,
   callback: (cmd: SimpleCommand) => boolean | undefined,

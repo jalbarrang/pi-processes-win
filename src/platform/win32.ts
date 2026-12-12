@@ -1,5 +1,5 @@
 import type { ChildProcess } from "node:child_process";
-// biome-ignore lint/plugin/@aliou/biome-plugins/pi-no-node-exec: long-lived streaming process management and taskkill/PPID sweeps that pi.exec() does not support
+
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -14,10 +14,6 @@ import type {
   SpawnOptions,
 } from "./types";
 
-/**
- * Exit codes Windows uses instead of signals. Node reports these as signed
- * 32-bit integers, so look them up through `code >>> 0`.
- */
 const WINDOWS_EXIT_NOTES: Record<number, string> = {
   3221225786: "interrupted (Ctrl+C / STATUS_CONTROL_C_EXIT)",
   3221225477: "access violation (0xC0000005)",
@@ -26,11 +22,6 @@ const WINDOWS_EXIT_NOTES: Record<number, string> = {
   3762504530: "unhandled .NET exception (0xE0434352)",
 };
 
-/**
- * PowerShell does not emit UTF-8 on a pipe by default: it honours the console
- * code page (CP850/CP437 here), so `日本語` arrives as `???` and `é` as 0x82.
- * Prepending this to every piped command keeps the logs readable.
- */
 const UTF8_BOOTSTRAP =
   "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); $OutputEncoding=[Text.UTF8Encoding]::new($false); ";
 
@@ -48,8 +39,6 @@ function findOnPath(executable: string, env: NodeJS.ProcessEnv): string | null {
 }
 
 function shellKindOf(executable: string): ShellKind {
-  // Parse both separators explicitly: this helper also runs on POSIX (CI),
-  // where `basename()` would return the whole `C:\...\pwsh.exe` string.
   const name = executable.split(/[\\/]/).pop()?.toLowerCase() ?? "";
   if (name.startsWith("pwsh")) return "pwsh";
   if (name === "powershell.exe") return "powershell";
@@ -57,7 +46,6 @@ function shellKindOf(executable: string): ShellKind {
   return "bash";
 }
 
-/** Git for Windows, installed anywhere pi itself would find it. */
 function findGitBash(env: NodeJS.ProcessEnv): string | null {
   const candidates = [
     env.ProgramFiles ? join(env.ProgramFiles, "Git", "bin", "bash.exe") : null,
@@ -73,15 +61,12 @@ function findGitBash(env: NodeJS.ProcessEnv): string | null {
     if (existsSync(candidate)) return candidate;
   }
 
-  // Derive from git.exe on PATH: <root>\cmd\git.exe -> <root>\bin\bash.exe
   const git = findOnPath("git.exe", env);
   if (git) {
     const derived = join(dirname(dirname(git)), "bin", "bash.exe");
     if (existsSync(derived)) return derived;
   }
 
-  // `bash.exe` on PATH may be the legacy WSL launcher in System32, which
-  // cannot see a `C:\...` cwd. Only accept it when it is not that one.
   const onPath = findOnPath("bash.exe", env);
   if (onPath && !onPath.toLowerCase().includes("\\system32\\")) return onPath;
 
@@ -155,7 +140,6 @@ function discover(env: NodeJS.ProcessEnv): ShellSpec[] {
   return specs;
 }
 
-/** Exposed for tests: how a shell must receive a command for UTF-8 output. */
 export function bootstrapCommandEncoding(
   shell: Pick<ShellSpec, "kind">,
   command: string,
@@ -164,8 +148,6 @@ export function bootstrapCommandEncoding(
     return `${UTF8_BOOTSTRAP}${command}`;
   }
   if (shell.kind === "cmd") {
-    // cmd.exe has no per-process encoding switch; the code page is console
-    // state, so set it inside the command and keep the child's output UTF-8.
     return `chcp 65001>nul & ${command}`;
   }
   return command;
@@ -192,12 +174,6 @@ function taskkill(pid: number, tree: boolean): number {
   return result.status ?? -1;
 }
 
-/**
- * Windows does not reparent orphans: a child keeps its dead parent's pid in
- * PPID, so the tree is still discoverable after the shell exits. `taskkill /T`
- * cannot use that (it starts from a live pid and errors out), so walk PPIDs
- * from the dead root and force-kill every descendant.
- */
 function sweepOrphans(rootPid: number): void {
   const script = [
     `$root=${rootPid}`,
@@ -289,8 +265,7 @@ export const win32Platform: ProcessPlatform = {
         env: withWindowsEnvDefaults(options.env),
         stdio: ["pipe", "pipe", "pipe"],
         detached: true,
-        // Without this, `detached: true` opens a console window for every
-        // background command.
+
         windowsHide: true,
       },
     );
@@ -299,8 +274,6 @@ export const win32Platform: ProcessPlatform = {
   isAlive(pid: number): boolean {
     if (!Number.isInteger(pid) || pid <= 0) return false;
     try {
-      // Signal 0 is a liveness probe on Windows too. PIDs are recycled, so
-      // this is a hint; the child's exit event stays authoritative.
       process.kill(pid, 0);
       return true;
     } catch (error) {
@@ -314,8 +287,6 @@ export const win32Platform: ProcessPlatform = {
       throw new RangeError("Process ID must be a positive integer");
     }
 
-    // There is no signal delivery on Windows: any signal is TerminateProcess.
-    // Be explicit about that instead of pretending to be graceful.
     if (!this.isAlive(pid)) {
       sweepOrphans(pid);
       return;
@@ -324,8 +295,6 @@ export const win32Platform: ProcessPlatform = {
     const status = taskkill(pid, true);
     if (status === 0) return;
 
-    // /T failed mid-way (usually because the root died while the tree kill
-    // ran). Fall back to the PPID walk from whatever state is left.
     if (this.isAlive(pid)) taskkill(pid, false);
     sweepOrphans(pid);
   },
@@ -338,7 +307,6 @@ export const win32Platform: ProcessPlatform = {
   },
 };
 
-/** Exposed for tests. */
 export function describeWindowsExit(
   code: number | null,
   signal: NodeJS.Signals | null,
@@ -357,7 +325,7 @@ export function describeWindowsExit(
     reason: "exit",
     success: code === 0,
     signal: null,
-    // Numeric Windows codes are meaningless alone: surface the mapping.
+
     note:
       note ??
       (code !== null && code >>> 0 >= 0xc0000000
@@ -366,7 +334,6 @@ export function describeWindowsExit(
   };
 }
 
-/** Exposed for tests. */
 export const windowsShellDiscovery = {
   discover,
   findGitBash,

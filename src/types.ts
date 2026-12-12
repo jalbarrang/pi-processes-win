@@ -11,9 +11,6 @@ import {
   type ProcessStatus,
 } from "./domain/process/status";
 
-// The lifecycle vocabulary lives in the domain layer; this module only adds the
-// wire schemas the tool and UI need. Re-exported so existing imports keep
-// working during the migration.
 export {
   LIVE_STATUSES,
   PROCESS_END_REASONS,
@@ -41,14 +38,14 @@ export const ProcessSignalInfoSchema = Type.Object({
 export const ProcessInfoSchema = Type.Object({
   id: Type.String(),
   name: Type.String(),
-  pid: Type.Integer(), // On Unix, this is also the PGID (process group leader)
+  pid: Type.Integer(),
   command: Type.String(),
   cwd: Type.String(),
   startTime: Type.Number(),
   endTime: Type.Union([Type.Number(), Type.Null()]),
   status: StringEnum(PROCESS_STATUSES),
   exitCode: Type.Union([Type.Integer(), Type.Null()]),
-  success: Type.Union([Type.Boolean(), Type.Null()]), // null if running, true if exit code 0, false otherwise
+  success: Type.Union([Type.Boolean(), Type.Null()]),
   stdoutFile: Type.String(),
   stderrFile: Type.String(),
   endReason: Type.Union([StringEnum(PROCESS_END_REASONS), Type.Null()]),
@@ -71,13 +68,11 @@ export type ManagerEvent =
     }
   | { type: "processes_changed"; reason: ProcessRegistryChangeReason };
 
-/** Options for adopting an externally spawned child process. */
 export interface AdoptProcessOptions {
-  /** Pre-handover stdout; prepended to the stdout log, clamped to MAX_TAIL_READ_BYTES. */
   initialStdout?: Buffer;
-  /** Pre-handover stderr; prepended to the stderr log, clamped to MAX_TAIL_READ_BYTES. */
+
   initialStderr?: Buffer;
-  /** When the command actually started (epoch ms). Defaults to adoption time. */
+
   startTime?: number;
 }
 

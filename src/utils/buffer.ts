@@ -1,4 +1,3 @@
-/** Trim trailing bytes that form an incomplete UTF-8 code point. */
 export function trimIncompleteUtf8Suffix(buffer: Buffer): Buffer {
   if (buffer.length === 0) return buffer;
 
@@ -21,7 +20,6 @@ export function trimIncompleteUtf8Suffix(buffer: Buffer): Buffer {
   return actualLength < expectedLength ? buffer.subarray(0, lead) : buffer;
 }
 
-/** Keep the last `maxBytes` of a buffer, trimming any incomplete UTF-8 sequence. */
 export function clampToTail(buf: Buffer, maxBytes: number): Buffer {
   if (buf.length <= maxBytes) return buf;
   return trimIncompleteUtf8Suffix(buf.subarray(buf.length - maxBytes));

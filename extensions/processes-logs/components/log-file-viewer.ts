@@ -97,8 +97,7 @@ export class LogFileViewer {
 
   toggleWrap(): boolean {
     this.wrapEnabled = !this.wrapEnabled;
-    // Reset anchor so the viewport snaps to the latest content in the new
-    // display-row space (row counts change when wrap toggles).
+
     this.anchorEnd = this.follow ? null : this.totalDisplayRows(0);
     return this.wrapEnabled;
   }
@@ -142,14 +141,7 @@ export class LogFileViewer {
     this.searchCurrentMatch = -1;
   }
 
-  /**
-   * Records a notify log-match marker. Lines whose text equals the matched
-   * line are highlighted distinctly from manual search matches and with lower
-   * priority (search current match > search match > notify match > stream).
-   */
   addNotifyMatch(match: { line: string }): void {
-    // Stored as plain visible text so invisible escape bytes cannot be what
-    // makes a notification marker match.
     const line = plainTextForDisplay(match.line);
     if (line) this.notifyLines.add(line);
   }
@@ -218,10 +210,7 @@ export class LogFileViewer {
       visible.length,
       Math.max(Math.min(height, visible.length), rawEnd),
     );
-    // Write the clamped end back so the anchor always matches the screen.
-    // Otherwise scrolling mutates a stale anchor while the clamp above
-    // swallows the change, leaving a dead zone of up to a screenful of
-    // scroll keypresses.
+
     if (!this.follow && this.anchorEnd !== null) this.anchorEnd = end;
     const start = Math.max(0, end - height);
     const matchSet = new Set(this.searchMatches);
@@ -253,9 +242,6 @@ export class LogFileViewer {
     width: number,
     height: number,
   ): string[] {
-    // Build a flat list of display rows from all visible logical lines.
-    // Each entry carries its source logical-line index so emphasis can be
-    // applied per logical line (not per wrapped chunk).
     const matchSet = new Set(this.searchMatches);
     const currentMatchIndex =
       this.searchCurrentMatch >= 0
@@ -263,8 +249,7 @@ export class LogFileViewer {
         : undefined;
 
     const rows: DisplayRow[] = [];
-    // Track the starting display-row offset of each logical line so we can
-    // resolve centerTarget (a logical-line index) to a display row.
+
     const logicalToDisplayRow: number[] = [];
 
     for (let index = 0; index < visible.length; index++) {
@@ -291,7 +276,6 @@ export class LogFileViewer {
 
     const totalDisplayRows = rows.length;
 
-    // Resolve centerTarget from logical-line index to display-row index.
     if (this.centerTarget !== null) {
       const half = Math.floor(height / 2);
       const displayRow = logicalToDisplayRow[this.centerTarget] ?? 0;
@@ -306,8 +290,7 @@ export class LogFileViewer {
       totalDisplayRows,
       Math.max(Math.min(height, totalDisplayRows), rawEnd),
     );
-    // Same anchor normalization as the truncated path: keep the stored
-    // anchor truthful so scrollBy starts from the rendered bottom edge.
+
     if (!this.follow && this.anchorEnd !== null) this.anchorEnd = end;
     const start = Math.max(0, end - height);
 
@@ -364,11 +347,6 @@ export class LogFileViewer {
     return this.lines.filter((line) => line.type === this.streamFilter);
   }
 
-  /**
-   * Total display rows for the visible lines at the last render width.
-   * When wrapping is off (or no width is known), equals the logical-line
-   * count. The `fallbackWidth` is used before the first render.
-   */
   private totalDisplayRows(fallbackWidth: number): number {
     if (!this.wrapEnabled) return this.visibleLines().length;
     const width = this.lastRenderWidth || fallbackWidth;
@@ -406,10 +384,6 @@ export class LogFileViewer {
   }
 }
 
-/**
- * Log lines are untrusted terminal output. Sanitize on ingest so search,
- * notify-match comparison, and rendering all see the same safe text.
- */
 function sanitizeLine(line: ProcessLogLine): ProcessLogLine {
   const text = sanitizeForDisplay(line.text);
   return text === line.text ? line : { ...line, text };

@@ -238,9 +238,6 @@ describe("renderLogDock", () => {
       2,
     );
 
-    // Chrome is added on top of the configured log rows:
-    // top border + process strip + rule + 2 log rows (no bottom border —
-    // the dock opens into the editor below).
     expect(lines).toHaveLength(5);
     expect(lines.join("\n")).toContain("line two");
     expect(lines.join("\n")).toContain("line three");

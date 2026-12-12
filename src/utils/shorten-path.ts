@@ -1,12 +1,5 @@
 import { homedir } from "node:os";
 
-/**
- * Replace a home-directory prefix with `~` for display.
- *
- * Windows paths arrive with `\` separators while the tests (and the tool
- * schema) commonly use `/`, so both are accepted and the result is normalized
- * to `~/...` for a consistent look across platforms.
- */
 export function shortenPath(path: string, home = homedir()): string {
   const trimmedHome = home.replace(/[\\/]+$/, "");
   if (trimmedHome.length === 0) return path;

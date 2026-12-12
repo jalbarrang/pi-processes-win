@@ -44,7 +44,7 @@ export function compileLogMatchers(config: NotifyConfig): CompiledLogMatcher[] {
       try {
         lineMatcher = compileLineMatcher(entry.pattern, mode);
       } catch (_error) {
-        void _error; // Invalid regex: skip this matcher
+        void _error;
         continue;
       }
     } else {
@@ -131,9 +131,6 @@ function splitAppendedIntoLines(
   for (const entry of appended) {
     const split = entry.text.split("\n");
     for (const line of split) {
-      // Match the same per-line visible text the log views render. This keeps
-      // CR-overwritten progress and invisible escape bytes from firing
-      // watches, without making watches depend on viewport width.
       const displayLine = plainTextForDisplay(line);
       if (displayLine.length === 0) continue;
       lines.push({ type: entry.type, text: displayLine });

@@ -15,14 +15,6 @@ export interface ProcessNotificationSendOptions {
   deliverAs?: "steer";
 }
 
-/**
- * Maps a notification attention level to Pi send-message options.
- *
- * `turn` wakes or steers the agent. Context-level notifications persist
- * immediately as displayed custom messages without triggering a turn. While a
- * turn is running, pi holds them and appends once every tool result of the
- * turn is in, so they never split a tool call from its result.
- */
 export function attentionToSendOptions(
   attention: Attention,
 ): ProcessNotificationSendOptions {

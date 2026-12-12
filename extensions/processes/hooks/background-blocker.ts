@@ -1,18 +1,3 @@
-/**
- * Background command blocker.
- *
- * Listens for bash tool calls and blocks commands that contain
- * shell background patterns (trailing &, nohup, disown, setsid).
- *
- * Uses @aliou/sh to parse commands into an AST and walk all
- * SimpleCommand nodes, checking for:
- * - Statement.background (trailing &)
- * - Command name matching nohup/disown/setsid
- *
- * Registered only when config.interception.blockBackgroundCommands is enabled.
- * Returns a blocking reason that tells the agent to use the process tool instead.
- */
-
 import type {
   Command,
   Program,
@@ -31,11 +16,6 @@ import { t } from "../i18n";
 
 const BACKGROUND_KEYWORDS = new Set(["nohup", "disown", "setsid"]);
 
-/**
- * Extract the literal command name from a Word node.
- * Returns the value of the first Literal part, or undefined if
- * the word starts with a non-literal (e.g., variable expansion).
- */
 function getCommandName(word: Word): string | undefined {
   const firstPart = word.parts?.[0];
   if (firstPart?.type === "Literal") {
@@ -44,18 +24,11 @@ function getCommandName(word: Word): string | undefined {
   return undefined;
 }
 
-/**
- * Check if a SimpleCommand's name matches a background keyword.
- */
 function isBackgroundSimpleCommand(cmd: SimpleCommand): boolean {
   const firstName = cmd.words?.[0] ? getCommandName(cmd.words[0]) : undefined;
   return firstName !== undefined && BACKGROUND_KEYWORDS.has(firstName);
 }
 
-/**
- * Recursively walk a Command AST, returning true if any branch
- * contains a background pattern (trailing & or background keyword).
- */
 function walkCommand(command: Command, isBg: { value: boolean }): void {
   switch (command.type) {
     case "SimpleCommand":
@@ -127,8 +100,6 @@ function walkCommand(command: Command, isBg: { value: boolean }): void {
       break;
 
     default:
-      // TimeClause, TestClause, ArithCmd, CoprocClause, DeclClause, LetClause:
-      // these don't carry SimpleCommands that are background indicators.
       break;
   }
 }
@@ -143,14 +114,6 @@ function walkStatement(stmt: Statement, isBg: { value: boolean }): void {
   }
 }
 
-/**
- * Check if a command string contains background execution patterns.
- * Returns true if the command should be blocked.
- *
- * Uses @aliou/sh to parse the command into an AST. If the command
- * cannot be parsed (syntax error), falls back to a simple regex
- * heuristic for trailing &.
- */
 export function isBackgroundCommand(command: string): boolean {
   let program: Program;
 
@@ -158,8 +121,6 @@ export function isBackgroundCommand(command: string): boolean {
     const result = parse(command);
     program = result.ast;
   } catch {
-    // Fallback: if the command can't be parsed (syntax error),
-    // use a simple regex heuristic for trailing &.
     return /\s*&\s*$/.test(command);
   }
 
@@ -173,12 +134,6 @@ export function isBackgroundCommand(command: string): boolean {
   return false;
 }
 
-/**
- * Register the background command blocker on the tool_call event.
- *
- * The blocker only activates when the provided isEnabled callback returns true.
- * pi.on() does not return a disposer, so cleanup is handled by session_shutdown.
- */
 export function registerBackgroundBlocker(
   pi: ExtensionAPI,
   isEnabled: () => boolean,

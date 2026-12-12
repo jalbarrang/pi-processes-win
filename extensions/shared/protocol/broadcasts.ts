@@ -3,8 +3,6 @@ import type {
   ProcessRegistryChangeReason,
 } from "../../../src/types";
 
-// Core emits, UI listens.
-
 export type ProcessesStartedPayload = ProcessInfo;
 export type ProcessesEndedPayload = ProcessInfo;
 export type ProcessesOutputChangedPayload = {

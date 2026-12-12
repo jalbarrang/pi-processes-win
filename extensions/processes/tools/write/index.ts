@@ -1,12 +1,6 @@
 import type { ProcessManager } from "../../../../src/manager";
 import type { ProcessesParamsType, WriteDetails } from "../schema";
 
-/**
- * Write text to a running process's stdin.
- *
- * `input` defaults to an empty string so a caller can close stdin with
- * `{ action: "write", id, end: true }` to signal EOF without writing anything.
- */
 export function executeWrite(
   params: ProcessesParamsType,
   manager: ProcessManager,

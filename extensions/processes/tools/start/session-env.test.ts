@@ -45,7 +45,7 @@ describe("buildSessionEnv", () => {
     );
 
     expect(env.PI_SESSION_ID).toBe("session-123");
-    // Passthrough: an ambient value is not ours to replace.
+
     expect(env.PI_SESSION_FILE).toBe(process.env.PI_SESSION_FILE);
   });
 

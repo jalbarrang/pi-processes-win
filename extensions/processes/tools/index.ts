@@ -121,16 +121,10 @@ async function execute(
   }
 }
 
-/** pi's declared renderCall signature, per its public ToolDefinition type. */
 type RenderCallFn = NonNullable<ToolDefinition["renderCall"]>;
-/** pi's third renderCall argument (ToolRenderContext — not root-exported). */
+
 type RenderCallFnContext = Parameters<RenderCallFn>[2];
 
-/**
- * pi invokes renderCall as (args, theme, context), while OMP invokes it as
- * (args, options, theme). Detect the theme by shape instead of Theme class
- * identity because host and extension package copies can differ.
- */
 function isThemeLike(value: unknown): value is Theme {
   return (
     typeof value === "object" &&

@@ -35,9 +35,8 @@ describe("sanitizeForDisplay", () => {
   });
 
   it("expands tabs by terminal cell width, not character count", () => {
-    // "世界" is 4 cells wide, so the tab must advance to column 8.
     expect(sanitizeForDisplay("世界\tx")).toBe("世界    x");
-    // An astral character is 2 UTF-16 code units but 2 cells.
+
     const astral = String.fromCodePoint(0x1f642);
     expect(sanitizeForDisplay(`${astral}\tx`)).toBe(`${astral}      x`);
   });

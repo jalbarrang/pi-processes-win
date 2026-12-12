@@ -6,13 +6,6 @@ import { MAX_TAB_NAME, statusDot } from "./ui";
 
 export { MAX_TAB_NAME, statusDot as renderProcessTabDot };
 
-/**
- * Render a process tab: ` dot label ` with active highlight.
- *
- * Truncates the name to `MAX_TAB_NAME` without padding, so tabs stay compact
- * (`● api` not `● api         `). The active tab is rendered on a selected
- * background; inactive tabs use a dim label.
- */
 export function renderProcessTab(
   process: ProcessInfo,
   active: boolean,

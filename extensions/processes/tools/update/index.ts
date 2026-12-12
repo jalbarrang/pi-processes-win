@@ -187,9 +187,6 @@ function applyWatchUpdate(
   throw new Error(`unsupported watch update mode: ${String(mode)}`);
 }
 
-// Watch items arrive already validated against the WatchUpdateItemParams
-// schema (Pi validates tool call arguments before execute). Only semantic
-// checks the schema cannot express remain here.
 type WatchUpdateItem = NonNullable<
   NonNullable<ProcessesParamsType["watches"]>["items"]
 >[number];

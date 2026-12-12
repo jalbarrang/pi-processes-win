@@ -423,13 +423,12 @@ describe("ProcessLogStore", () => {
 
       {
         using _store = new ProcessLogStore();
-        // Constructing the store must not touch the filesystem.
+
         expect(piProcessesDirs().filter((d) => !before.includes(d))).toEqual(
           [],
         );
       }
 
-      // Disposing an unused store leaves nothing behind.
       expect(piProcessesDirs().filter((d) => !before.includes(d))).toEqual([]);
     });
 
@@ -442,7 +441,7 @@ describe("ProcessLogStore", () => {
       store.cleanup();
 
       expect(fs.existsSync(dir)).toBe(false);
-      // The store is reusable after cleanup.
+
       const next = store.getLogDir();
       expect(fs.existsSync(next)).toBe(true);
       expect(next).not.toEqual(dir);
@@ -518,8 +517,6 @@ describe("ProcessLogStore", () => {
       });
       const paths = store.createLogs("proc_1");
 
-      // 4000 pre-existing + 200 new would breach the 4096 cap, so the file is
-      // truncated and restarted from the marker.
       store.appendStdout(paths.stdoutFile, Buffer.from("y".repeat(200)));
       await store.flush(paths);
 

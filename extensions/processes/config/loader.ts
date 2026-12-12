@@ -4,10 +4,6 @@ import { importLegacyProcessConfig, migrations } from "./migrations";
 import { PROCESS_CONFIG_SCHEMA_URL } from "./schema";
 import type { ProcessConfig, ProcessProtocolConfig } from "./types";
 
-/**
- * Pending messages from the one-time legacy config import. Drained alongside
- * ConfigLoader migration messages in registerMigrationMessageNotifications.
- */
 const importMessages: string[] = [];
 
 export async function loadProcessConfig(): Promise<void> {
@@ -24,7 +20,6 @@ export async function loadProcessConfig(): Promise<void> {
   await configLoader.load();
 }
 
-/** Drain (remove and return) all pending legacy-import messages. */
 export function drainImportMessages(): string[] {
   return importMessages.splice(0);
 }

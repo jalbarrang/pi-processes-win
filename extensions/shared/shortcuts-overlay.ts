@@ -1,20 +1,3 @@
-/**
- * The "? more" shortcuts overlay: a small centered panel stacked on top of
- * the `/ps` overview or the `/ps:logs` overlay that lists every shortcut the
- * footer may have truncated away.
- *
- * Layout follows herdr's keybinds panel: a title row (bold lowercase
- * `keybinds` on the left, an inverse `esc close` pill on the right), then
- * grouped sections with accent lowercase headers (`scrolling`, `view`, …),
- * each row rendering keys in accent and the description in the normal
- * foreground, descriptions aligned in one column shared by every group.
- *
- * Opened through `showShortcutsOverlay`, which pushes the component onto the
- * TUI overlay stack (`tui.showOverlay`) so it renders above the calling
- * overlay and captures keyboard focus; dismissing it restores focus to the
- * caller. Any of `?`, `esc`, `enter`, `q`, or `ctrl+c` dismisses it.
- */
-
 import { truncateToWidth } from "@aliou/pi-utils-ui";
 import type { Theme } from "@earendil-works/pi-coding-agent";
 import {
@@ -26,26 +9,22 @@ import {
   visibleWidth,
 } from "@earendil-works/pi-tui";
 
-/** One shortcut row: keys (already display-formatted) + description. */
 export interface ShortcutRow {
-  /** Key tokens joined with " / ", e.g. "j / k", "ctrl+u / ctrl+d". */
   keys: string;
-  /** Action description, e.g. "line up / down". */
+
   description: string;
 }
 
-/** A named group of shortcut rows. */
 export interface ShortcutGroup {
-  /** Lowercase group header, e.g. "scrolling". */
   title: string;
   rows: ShortcutRow[];
 }
 
 export interface ShortcutsOverlayOptions {
   theme: Theme;
-  /** Groups to render, in order (the title row and close pill are fixed). */
+
   groups: ShortcutGroup[];
-  /** Called when the user dismisses the overlay. */
+
   onDismiss: () => void;
 }
 
@@ -65,7 +44,7 @@ export class ShortcutsOverlayComponent implements Component {
 
   render(width: number): string[] {
     const theme = this.opts.theme;
-    const inner = Math.max(1, width - 2); // borders
+    const inner = Math.max(1, width - 2);
     const pad = Math.max(0, Math.min(PANEL_PADDING, inner));
     const contentWidth = Math.max(1, inner - pad * 2);
 
@@ -103,10 +82,6 @@ export class ShortcutsOverlayComponent implements Component {
     return lines;
   }
 
-  /**
-   * Title row: the inverse `esc close` pill, right-aligned. The bold title
-   * itself lives in the top border, so it is not duplicated here.
-   */
   private renderTitleRow(width: number): string {
     const theme = this.opts.theme;
     const pill = theme.bg("selectedBg", theme.fg("dim", CLOSE_PILL));
@@ -164,7 +139,6 @@ function contentLine(
   return theme.fg("dim", "│") + line + theme.fg("dim", "│");
 }
 
-/** Width of the aligned key column: longest key row across all groups. */
 function computeKeyColumn(groups: ShortcutGroup[]): number {
   return Math.max(
     ...groups.flatMap((group) =>
@@ -174,10 +148,6 @@ function computeKeyColumn(groups: ShortcutGroup[]): number {
   );
 }
 
-/**
- * Natural panel width for a group list: key column + gap + longest
- * description, plus padding and borders, clamped to sane bounds.
- */
 export function computeShortcutsOverlayWidth(groups: ShortcutGroup[]): number {
   const keyColumn = computeKeyColumn(groups);
   const longest = Math.max(
@@ -194,10 +164,6 @@ export function computeShortcutsOverlayWidth(groups: ShortcutGroup[]): number {
   );
 }
 
-/**
- * Push the shortcuts overlay onto the TUI overlay stack. Returns a disposer
- * that hides it; safe to call more than once.
- */
 export function showShortcutsOverlay(
   tui: TUI,
   options: Omit<ShortcutsOverlayOptions, "onDismiss">,

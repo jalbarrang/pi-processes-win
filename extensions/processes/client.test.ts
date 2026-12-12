@@ -37,8 +37,6 @@ describe("requestKill", () => {
   it("resolves with the async handler's reply, not the no-reply fallback", async () => {
     const events = createEventBus();
 
-    // The kill handler replies on a microtask, mirroring the real
-    // COMMAND_KILL listener which awaits manager.kill().
     events.on(CHANNELS.COMMAND_KILL, (payload: unknown) => {
       const p = payload as CommandKillPayload;
       expect(p.id).toBe("proc_1");
@@ -58,8 +56,7 @@ describe("requestKill", () => {
 
   it("resolves with a no-reply error result when no listener answers", async () => {
     const events = createEventBus();
-    // No COMMAND_KILL listener is registered (e.g. the core extension is not
-    // loaded). The promise must still resolve via the safety timeout.
+
     const result = await requestKill(events, "proc_1", { timeoutMs: 1 });
 
     expect(result.ok).toBe(false);

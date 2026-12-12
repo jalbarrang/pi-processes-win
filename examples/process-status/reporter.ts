@@ -1,13 +1,3 @@
-/**
- * OSC 7501 program status writer.
- *
- * Pi's `formatProgramStatus` (pi-tui) only encodes the root record, so this
- * module adds the `id`, `title`, and `progress` keys the spec defines for
- * child records. Reports are deduplicated per record id: a report replaces
- * its record completely, so re-sending an identical record only churns the
- * terminal.
- */
-
 export type ProgramState =
   | "idle"
   | "working"
@@ -20,7 +10,7 @@ export type ProgramKind = "permission" | "question" | "auth";
 
 export interface StatusReport {
   state: ProgramState;
-  /** Absent or empty addresses the root record. */
+
   id?: string;
   app?: string;
   title?: string;
@@ -31,7 +21,7 @@ export interface StatusReport {
 
 const APP_PATTERN = /^[A-Za-z0-9_.+-]{1,32}$/;
 const ID_PATTERN = /^[A-Za-z0-9_.+-]{1,32}(\/[A-Za-z0-9_.+-]{1,32}){0,7}$/;
-// biome-ignore lint/suspicious/noControlCharactersInRegex: the protocol forbids these characters in display text.
+
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]+/g;
 const MAX_ID_BYTES = 128;
 const MAX_TITLE_BYTES = 192;
@@ -63,7 +53,6 @@ function recordId(report: StatusReport): string {
   return report.id ?? "";
 }
 
-/** Encode one report. Returns null when the report has no usable state. */
 export function formatStatusReport(report: StatusReport): string | null {
   const pairs = [`state=${report.state}`];
 
@@ -110,7 +99,6 @@ export class ProgramStatusWriter {
     this.write = write;
   }
 
-  /** Send the reports that changed, and clear the records that disappeared. */
   update(reports: StatusReport[]): void {
     const desired = new Map<string, string>();
     for (const report of reports) {
@@ -124,13 +112,12 @@ export class ProgramStatusWriter {
       this.write(sequence);
     }
 
-    for (const id of [...this.lastSent.keys()]) {
+    for (const id of this.lastSent.keys()) {
       if (desired.has(id)) continue;
       this.clear(id);
     }
   }
 
-  /** Remove one record and every record beneath it. */
   clear(id: string): void {
     const sequence = formatStatusReport(
       id === "" ? { state: "clear" } : { state: "clear", id },
@@ -138,7 +125,7 @@ export class ProgramStatusWriter {
     if (!sequence) return;
     const prefix = id === "" ? "" : `${id}/`;
     let wasPresent = false;
-    for (const key of [...this.lastSent.keys()]) {
+    for (const key of this.lastSent.keys()) {
       if (key === id || key.startsWith(prefix)) {
         this.lastSent.delete(key);
         wasPresent = true;
@@ -147,7 +134,6 @@ export class ProgramStatusWriter {
     if (wasPresent) this.write(sequence);
   }
 
-  /** Forget every record without writing anything (used on shutdown). */
   reset(): void {
     this.lastSent.clear();
   }

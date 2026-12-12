@@ -25,12 +25,6 @@ function formatTemplate(
   });
 }
 
-/**
- * Create a translator with optional overrides.
- *
- * Overrides map message keys to custom strings. Unoverridden keys
- * fall back to English defaults.
- */
 export function createTranslator(
   overrides?: Partial<Record<MessageKey, string>>,
 ): Translator {
@@ -43,7 +37,4 @@ export function createTranslator(
   };
 }
 
-/**
- * Default translator with English fallbacks. No overrides.
- */
 export const t: Translator = createTranslator();

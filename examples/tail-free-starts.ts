@@ -1,29 +1,3 @@
-/**
- * Example extension: start processes without `2>&1 | tail` decorations.
- *
- * Copy this file to ~/.pi/agent/extensions/tail-free-starts.ts. It requires
- * `@aliou/sh` (already present in ~/.pi/agent/npm/node_modules on setups that
- * have @aliou packages installed; otherwise run
- * `npm install @aliou/sh` in ~/.pi/agent/npm).
- *
- * Models love wrapping process starts in `command 2>&1 | tail -40`. That
- * destroys the stdout/stderr split, truncates the captured log, and hides
- * output from the process manager. This extension intercepts `process` start
- * calls and rewrites the command instead:
- *
- * - Output redirects (`2>&1`, `> /dev/null`, `2>/dev/null`, ...) are removed;
- *   stdin redirects (`<`, heredocs) and deliberate `1>&2` / `>&2` are kept.
- * - `tail` stages are removed with everything piped after them; the tail is
- *   remembered and applied later against the merged log.
- * - The start result gains the stdout, stderr, and merged log paths. The
- *   tail arrives with the exit notification, when the merged log is
- *   complete: the extension appends it (and the paths) to the process
- *   lifecycle message via `message_end`.
- * - Pipelines whose middle stages are filters (`cmd 2>&1 | grep error | head
- *   -15`) are left untouched: those stages read stderr through the merge,
- *   and the raw log cannot replay them.
- * - Commands that fail to parse are left untouched (fail safe).
- */
 import { readFile } from "node:fs/promises";
 import * as path from "node:path";
 
@@ -52,12 +26,10 @@ interface CollectContext {
   tail: TailSpec | null;
   follow: boolean;
   source: string;
-  /** Command nodes whose redirects must stay: pipelines keeping their
-   *  middle stages (grep, head, ...) need `2>&1` to still see stderr. */
+
   keepRedirects: Set<object>;
 }
 
-/** Default snapshot length for a removed `tail -f` (the manager watches it). */
 const FOLLOW_DEFAULT_LINES = 100;
 function wordText(word: {
   parts: Array<Record<string, unknown>>;
@@ -66,7 +38,7 @@ function wordText(word: {
   for (const part of word.parts) {
     if (part.type === "Text" && typeof part.text === "string")
       text += part.text;
-    else return null; // expansions etc. — not a literal flag
+    else return null;
   }
   return text;
 }
@@ -83,7 +55,6 @@ function isTailStage(stage: { command: unknown }): boolean {
   );
 }
 
-/** Parse tail's flags. Returns null for anything ambiguous — fail safe. */
 function parseTailArgs(
   args: string[],
 ): { tail: TailSpec; follow: boolean } | null {
@@ -128,7 +99,7 @@ function parseTailArgs(
       tail = { mode: "lines", count: count || 10 };
       continue;
     }
-    return null; // unknown flag or file operand — leave the command alone
+    return null;
   }
   return {
     tail: tail ?? { mode: "lines", count: follow ? FOLLOW_DEFAULT_LINES : 10 },
@@ -136,11 +107,6 @@ function parseTailArgs(
   };
 }
 
-/**
- * Output redirects only: fd merges into stdout (`2>&1`, `>&1`, `>&`) and
- * file targets (`> file`, `2> file`, `>> file`). Deliberate stdout→stderr
- * writes (`1>&2`, `>&2`) are kept.
- */
 function isOutputRedirect(redirect: {
   op: string;
   fd?: string;
@@ -150,15 +116,10 @@ function isOutputRedirect(redirect: {
   const first = redirect.target.parts[0] as
     | { type?: string; text?: string }
     | undefined;
-  if (first?.type === "Text" && first.text === "2") return false; // x>&2: keep
+  if (first?.type === "Text" && first.text === "2") return false;
   return true;
 }
 
-/**
- * Walk the AST collecting deletion ranges for output redirects and for
- * pipeline stages after the head when a `tail` stage is present.
- * Returns false when a tail's arguments cannot be parsed (leave command alone).
- */
 function collectEdits(node: unknown, ctx: CollectContext): boolean {
   if (!node || typeof node !== "object") return true;
   const n = node as Record<string, unknown>;
@@ -180,21 +141,18 @@ function collectEdits(node: unknown, ctx: CollectContext): boolean {
       if (!parsed) return false;
       ctx.tail = parsed.tail;
       ctx.follow = ctx.follow || parsed.follow;
-      // Drop every stage after the head (pipes included): [headEnd, lastEnd).
+
       const headEnd = stages[0]?.end?.offset;
       const lastEnd = stages[stages.length - 1]?.end?.offset;
       if (headEnd !== undefined && lastEnd !== undefined && lastEnd > headEnd) {
         ctx.edits.push({ start: headEnd, end: lastEnd });
       }
     } else if (stages.length > 1) {
-      // Filters (grep, head, sed, ...) stay and depend on the redirects
-      // feeding them stderr; leave this pipeline untouched.
       const headCommand = stages[0]?.command;
       if (headCommand) ctx.keepRedirects.add(headCommand);
     }
   }
 
-  // Redirects on any command node.
   if (Array.isArray(n.redirects) && !ctx.keepRedirects.has(n)) {
     for (const redirect of n.redirects as Array<{
       op: string;
@@ -212,9 +170,6 @@ function collectEdits(node: unknown, ctx: CollectContext): boolean {
     }
   }
 
-  // Quoted strings can hide a whole pipeline (ssh host "nix build ... 2>&1 | tail -40",
-  // bash -c "..."). The parser treats them as opaque words, so clean the inner text
-  // recursively and splice it back between the quotes.
   if (n.type === "SglQuoted" || n.type === "DblQuoted") {
     const pos = n.pos as { offset: number } | undefined;
     const end = n.end as { offset: number } | undefined;
@@ -233,10 +188,9 @@ function collectEdits(node: unknown, ctx: CollectContext): boolean {
         }
       }
     }
-    return true; // quoted content is opaque to the outer walk
+    return true;
   }
 
-  // Recurse into child nodes (statements inside blocks, subshells, $(...), ...).
   for (const value of Object.values(n)) {
     const children = Array.isArray(value) ? value : [value];
     for (const child of children) {
@@ -257,7 +211,6 @@ function applyEdits(source: string, edits: Range[]): string {
   return out;
 }
 
-/** Clean a command; returns null when it should be left untouched. */
 export function cleanCommand(command: string): Rewrite | null {
   let ast: ReturnType<typeof parse>;
   try {
@@ -307,9 +260,8 @@ interface StartDetailsLike {
 }
 
 export default function (pi: ExtensionAPI) {
-  // toolCallId → rewrite, until the start result comes back.
   const pendingStart = new Map<string, Rewrite>();
-  // processId → rewrite + log paths, until the exit notification arrives.
+
   const pendingExit = new Map<
     string,
     { rewrite: Rewrite; stdoutFile: string; stderrFile: string }
@@ -351,8 +303,6 @@ export default function (pi: ExtensionAPI) {
       );
     }
     if (proc.status === "running") {
-      // Output is not written yet; the tail is appended when the exit
-      // notification arrives (see message_end below).
       parts.push("Tail of the output will be appended when the process exits.");
       pendingExit.set(proc.id, {
         rewrite,
@@ -395,8 +345,6 @@ export default function (pi: ExtensionAPI) {
     };
   });
 
-  // pi-processes reports exits as custom messages; append the tail there,
-  // when the merged log is actually complete.
   pi.on("message_end", async (event) => {
     const message = event.message as
       | {

@@ -1,12 +1,3 @@
-/**
- * Core-extension request/command helpers for the `/ps` overview panel.
- *
- * The overview panel prefers the existing `pi.events` protocol channels over
- * calling the manager directly so a future split-out of the panel stays cheap.
- * These helpers are the core equivalent of `extensions/processes-logs/client.ts`
- * and `extensions/processes-dock/client.ts`.
- */
-
 import type { EventBus } from "@earendil-works/pi-coding-agent";
 import type { KillResult, ProcessInfo } from "../../src/types";
 import {
@@ -26,11 +17,6 @@ import {
 
 export type ProcessLogLine = { type: "stdout" | "stderr"; text: string };
 
-/**
- * Start a managed process via the core extension's protocol channel. Resolves
- * when the core handler replies. The started process is fully visible to the
- * agent via the `process` tool (list, output, stop, etc.).
- */
 export function requestStart(
   events: EventBus,
   options: { name: string; command: string; cwd?: string },
@@ -103,19 +89,6 @@ export function requestCombinedOutput(
   return lines ?? [];
 }
 
-/**
- * Kill a managed process. Resolves when the kill handler replies, or with a
- * timeout error result if no listener responds.
- *
- * The kill handler runs `killIntentionally` asynchronously, so its reply fires
- * on a later microtask rather than during the emit. That is why this returns a
- * Promise (unlike the synchronous `requestClear`/`requestProcessList`): a
- * synchronous read of `result` would always miss the reply and report failure.
- *
- * The safety timeout defaults to the kill timeout plus headroom so a successful
- * slow kill still resolves first. The timer is unref'd so it never keeps the
- * event loop alive.
- */
 export function requestKill(
   events: EventBus,
   id: string,
@@ -140,7 +113,7 @@ export function requestKill(
       settled = true;
       resolve(killTimeoutResult(id));
     }, killTimeoutMs + 2000);
-    // Unref so a parked timer never keeps the event loop alive.
+
     timer.unref?.();
     events.emit(CHANNELS.COMMAND_KILL, payload);
   });
@@ -181,13 +154,6 @@ export function requestClear(events: EventBus): number {
   return cleared;
 }
 
-/**
- * Pin a process to the dock. Resolves when the dock extension replies, or
- * rejects if no dock handler responds within `timeoutMs`.
- *
- * The dock extension must be loaded for this to succeed. If it is not
- * registered, no listener will reply and the promise rejects with a timeout.
- */
 export function requestPin(
   events: EventBus,
   id: string | null,
@@ -209,7 +175,7 @@ export function requestPin(
       settled = true;
       resolve({ ok: false, error: "Dock extension is not available" });
     }, timeoutMs);
-    // The timeout needs to be unref'd so it never keeps the event loop alive.
+
     timer.unref?.();
     events.emit(CHANNELS.COMMAND_PIN, payload);
   });

@@ -80,7 +80,6 @@ describe("Windows exit classification", () => {
   });
 
   it("explains STATUS_CONTROL_C_EXIT instead of reporting a fake signal", () => {
-    // Node surfaces 0xC000013A as a signed int when a process dies from Ctrl+C.
     const description = describeWindowsExit(-1073741510, null);
     expect(description.reason).toBe("exit");
     expect(description.success).toBe(false);

@@ -1,9 +1,5 @@
 import type { ProcessStatus } from "../types";
 
-/**
- * Format a process runtime as a human-readable string.
- * "3s", "2m 15s", "1h 30m"
- */
 export function formatRuntime(
   startTime: number,
   endTime: number | null,
@@ -24,10 +20,6 @@ export function formatRuntime(
   return `${seconds}s`;
 }
 
-/**
- * Format a process status as a plain string.
- * "running", "exit(0)", "exit(1)"
- */
 export function formatStatus(proc: {
   status: string;
   success: boolean | null;
@@ -49,9 +41,6 @@ export function formatStatus(proc: {
   }
 }
 
-/**
- * Format a timestamp as an ISO string or "-" if null.
- */
 export function formatTimestamp(ts: number | null): string {
   if (!ts) return "-";
   return new Date(ts).toISOString().replace("T", " ").slice(0, 19);

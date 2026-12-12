@@ -3,10 +3,6 @@ import { visibleWidth } from "@earendil-works/pi-tui";
 import { describe, expect, it } from "vitest";
 import { renderShortcutHints, type ShortcutHint } from "./shortcut-hints";
 
-/**
- * Theme fake that emits real ANSI escapes so `visibleWidth` sees the same
- * widths the renderer does while assertions can still match exact styles.
- */
 const ESC = String.fromCharCode(27);
 const ANSI_CODES: Record<string, string> = { dim: "2", accent: "36" };
 const theme = {
@@ -20,15 +16,12 @@ const DIM = (text: string) => `${ESC}[2m${text}${ESC}[0m`;
 const ACCENT = (text: string) => `${ESC}[36m${text}${ESC}[0m`;
 const BOLD = (text: string) => `${ESC}[1m${text}${ESC}[22m`;
 
-/** The renderer pads to the requested width; drop that padding for exact asserts. */
 function unpad(line: string): string {
   return line.replace(/ +$/, "");
 }
 
-/** Width generous enough that a single hint never overflows. */
 const SINGLE_HINT_WIDTH = 40;
 
-/** Render one hint alone, wide enough to avoid the ? more collapse. */
 function renderHint(hint: ShortcutHint): string {
   return unpad(renderShortcutHints([hint], theme, SINGLE_HINT_WIDTH));
 }
@@ -127,7 +120,7 @@ describe("renderShortcutHints", () => {
     expect(unpad(renderShortcutHints(hints, theme, fitsWrapAndScroll))).toBe(
       `${ACCENT(BOLD("?"))}${DIM(" more")}  ${ACCENT(BOLD("w"))}rap  ${DIM("j/k")} scroll`,
     );
-    // One column less and "j/k scroll" no longer fits.
+
     expect(
       unpad(renderShortcutHints(hints, theme, fitsWrapAndScroll - 1)),
     ).toBe(`${ACCENT(BOLD("?"))}${DIM(" more")}  ${ACCENT(BOLD("w"))}rap`);

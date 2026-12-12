@@ -78,17 +78,6 @@ export class ProcessRuntimeController {
     return this.register(name, command, cwd, child, {});
   }
 
-  /**
-   * Adopt an externally spawned child process into the manager.
-   *
-   * The child must have been spawned like `spawnCommand` spawns: in a
-   * detached process group (`detached: true`) with piped stdio, so group
-   * kill and liveness polling behave identically to started processes.
-   *
-   * `initialStdout` / `initialStderr` are pre-handover output, each
-   * prepended to the matching log and clamped to MAX_TAIL_READ_BYTES.
-   * `startTime` backdates the record to when the command actually began.
-   */
   adopt(
     name: string,
     command: string,
@@ -113,10 +102,6 @@ export class ProcessRuntimeController {
     const id = this.registry.nextId();
     const logPaths = this.logs.createLogs(id);
 
-    // Spawned commands run in detached process groups so TERM/KILL can target
-    // the whole tree. `unref()` keeps the manager's Node process from staying
-    // alive only because a managed child still exists; extension shutdown and
-    // explicit cleanup remain responsible for killing live process groups.
     child.unref();
 
     const managed: ManagedProcessRecord = {
@@ -151,11 +136,6 @@ export class ProcessRuntimeController {
     this.registry.add(managed);
 
     if (!child.pid) {
-      // No pid means the process never started. The async spawn `error`
-      // event may not have been delivered yet (Node emits it on a later
-      // turn of the event loop, and it cannot fire while start() runs),
-      // so attach a handler that finalizes the record with the real
-      // reason when it arrives.
       this.logs.appendErrorLine(managed.stderrFile, "Spawn error: missing pid");
       managed.exitCode = -1;
       managed.success = false;
@@ -199,13 +179,6 @@ export class ProcessRuntimeController {
     return managed;
   }
 
-  /**
-   * An adopted child may have fully exited (close event fired) before its
-   * handlers were attached here. In that case no close event will ever
-   * reach wireStdioHandlers, so replay the close classification directly.
-   * If the child exited but its streams are still open, the pending close
-   * event will finalize the record through the normal path.
-   */
   private finalizeIfAlreadyClosed(
     managed: ManagedProcessRecord,
     child: ChildProcess,
@@ -337,10 +310,7 @@ export class ProcessRuntimeController {
       managed.endReason = "kill_timeout";
       managed.signal = getPlatform().describeExit(null, signal).signal;
       managed.success = false;
-      // Record the death timestamp so the subsequent `close` event does not
-      // re-transition the process and clobber the timeout result. Without
-      // this, `child.on("close")` sees a null endTime, overwrites endReason
-      // to "signal", and emits a second (reclassified) process_ended.
+
       managed.endTime = Date.now();
       this.output.flush(managed);
       await this.logs.flush(this.logPaths(managed));
@@ -385,7 +355,7 @@ export class ProcessRuntimeController {
       try {
         killProcessGroup(p.pid, "SIGKILL");
       } catch (_error) {
-        void _error; // Intentionally ignored - process may already be dead
+        void _error;
       }
     }
   }
@@ -472,16 +442,13 @@ export class ProcessRuntimeController {
     this.stopFinishedReaper();
   }
 
-  /**
-   * Kill all live processes (used by cleanup on actual pi exit).
-   */
   killAllLive(): void {
     for (const p of this.registry.values()) {
       if (!LIVE_STATUSES.has(p.status)) continue;
       try {
         killProcessGroup(p.pid, "SIGKILL");
       } catch (_error) {
-        void _error; // Intentionally ignored - process may already be dead
+        void _error;
       }
     }
   }
@@ -567,13 +534,7 @@ export class ProcessRuntimeController {
   private livenessTick(): void {
     for (const managed of this.registry.values()) {
       if (!LIVE_STATUSES.has(managed.status)) continue;
-      // A timed-out process was already finalized by kill() (endReason
-      // kill_timeout, endTime set, terminate_timeout status, and a tool
-      // result carrying reason:"timeout"). The tick's job is to detect
-      // autonomous deaths of running processes; reclassifying a finalized
-      // timeout here would clobber endReason/signal to "lost" and emit a
-      // second process_ended. The close handler also bails via the endTime
-      // guard, so the timeout classification is preserved as-is.
+
       if (managed.status === "terminate_timeout") continue;
       if (this.logFinalizations.has(managed)) continue;
       if (!managed.pid || managed.pid <= 0) continue;
@@ -630,11 +591,6 @@ export class ProcessRuntimeController {
     };
   }
 
-  /**
-   * Classify how the platform reported the end of a process. Windows has no
-   * signals, so Ctrl+C and crash codes are folded into `errorMessage` instead
-   * of a signal name.
-   */
   private applyExitDescription(
     managed: ManagedProcessRecord,
     code: number | null,
@@ -642,10 +598,6 @@ export class ProcessRuntimeController {
   ): "killed" | "exited" {
     const description = getPlatform().describeExit(code, signal);
 
-    // Windows has no signal delivery: a process we terminated with taskkill
-    // reports a plain non-zero exit code (usually 1) instead of a signal, which
-    // would otherwise be recorded as a crash. Attribute it to the stop we
-    // requested, so `process stop` and /ps show "killed" rather than a failure.
     if (!signal && managed.lastSignalSent && code !== 0) {
       managed.success = false;
       managed.endReason = "signal";

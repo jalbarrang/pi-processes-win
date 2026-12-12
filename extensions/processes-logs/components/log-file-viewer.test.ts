@@ -173,7 +173,7 @@ describe("LogFileViewer", () => {
     expect(viewer.getNotifyMatchCount()).toBe(1);
 
     viewer.render(100, 2);
-    // Notify match line is underlined...
+
     expect(underline).toHaveBeenCalledTimes(1);
     expect(underline.mock.calls[0][0].trim()).toBe("match");
   });
@@ -198,7 +198,7 @@ describe("LogFileViewer", () => {
     viewer.setSearch("match");
 
     viewer.render(100, 1);
-    // Current search match is bold+inverse, not underline-only.
+
     expect(inverse).toHaveBeenCalledTimes(1);
     expect(inverse.mock.calls[0][0].trim()).toBe("match");
     expect(bold).toHaveBeenCalled();
@@ -286,7 +286,7 @@ describe("LogFileViewer", () => {
 
     const rows = trimLines(viewer.render(10, 1));
     expect(rows).toHaveLength(1);
-    // Truncated: the tail is clipped, not wrapped. A → indicator is shown.
+
     expect(rows[0]).not.toContain("lazy");
     expect(rows[0]).toContain("→");
   });
@@ -301,20 +301,16 @@ describe("LogFileViewer", () => {
     viewer.toggleWrap();
     expect(viewer.isWrapEnabled()).toBe(true);
 
-    // With width 10, this 43-char line should wrap into multiple rows.
     const rows = viewer.render(10, 10);
-    expect(rows.length).toBe(10); // padded to height
+    expect(rows.length).toBe(10);
 
-    // Skip leading empty padding rows to find the content rows.
     const content = rows.filter((r) => r.trimEnd().length > 0);
     expect(content.length).toBeGreaterThanOrEqual(2);
 
-    // The first content row is the start of the line (no continuation prefix).
     expect(content[0].trimEnd()).toContain("the quick");
-    // Continuation rows have the ↳ prefix.
+
     expect(content[1]).toContain("↳");
 
-    // The full content should be visible somewhere in the rendered rows.
     const combined = content
       .map((r) => r.replace(/↳ /gu, "").trimEnd())
       .join("");
@@ -335,14 +331,12 @@ describe("LogFileViewer", () => {
     );
 
     viewer.toggleWrap();
-    // Each 24-char line wraps to 3 rows at width 10 → 6 total display rows.
+
     const allRows = trimLines(viewer.render(10, 6));
     expect(allRows).toHaveLength(6);
     expect(allRows[0]).toContain("aaaa");
     expect(allRows[5]).toContain("bbbb");
 
-    // Scroll up by 3 display rows (positive delta = earlier content) to
-    // see only the first logical line's wrapped chunks.
     viewer.scrollBy(3);
     const scrolled = trimLines(viewer.render(10, 3));
     expect(scrolled).toHaveLength(3);
@@ -362,7 +356,7 @@ describe("LogFileViewer", () => {
     expect(withoutWrap.right.join(" ")).not.toContain("wrap");
 
     viewer.toggleWrap();
-    // Need a render first so lastRenderWidth is set.
+
     viewer.render(20, 5);
     const withWrap = viewer.getStatusParts();
     expect(withWrap.right.join(" ")).toContain("wrap");
@@ -386,8 +380,7 @@ describe("LogFileViewer", () => {
     viewer.setSearch("match");
 
     viewer.render(10, 6);
-    // The current search match is bold+inverse; all wrapped chunks of that
-    // logical line should be toned.
+
     expect(inverse).toHaveBeenCalled();
     expect(bold).toHaveBeenCalled();
   });

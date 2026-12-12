@@ -67,8 +67,6 @@ describe("isBackgroundCommand", () => {
   });
 
   it("falls back to regex for malformed shell commands", () => {
-    // This is syntactically invalid; the parser will throw and we
-    // fall back to a trailing & regex.
     expect(isBackgroundCommand("something &")).toBe(true);
   });
 });

@@ -1,42 +1,5 @@
-/**
- * Example extension: Codex-style unified exec (`exec_command` + `write_stdin`).
- *
- * Copy this file to ~/.pi/agent/extensions/codex-exec.ts. It requires the core
- * pi-processes extension: commands that outlive their yield time are handed
- * over through the `processes:command:adopt` channel, stopped through
- * `processes:command:kill`, and streamed through `processes:logs:*`, so they
- * are visible in /ps, logged, and killed at session shutdown.
- *
- * Implements the tool pair described in
- * https://github.com/aliou/pi-processes/issues/111 on top of the existing
- * process manager:
- *
- * - `exec_command` runs a command and blocks up to `yield_time_ms` (default
- *   10s, clamped to 250ms–30s) while collecting output. A command that exits
- *   in time returns its output and exit code directly. A command that is
- *   still running is adopted by pi-processes and returns a numeric session
- *   id.
- * - `write_stdin` talks to a session: non-empty `chars` are written to the
- *   process stdin, empty `chars` polls for new output, and `\x03` sends
- *   Ctrl-C as a SIGINT to the process group. Output is returned as deltas:
- *   only what was produced since the previous call. `yield_time_ms` follows
- *   Codex semantics: non-empty writes wait up to 30s (default 250ms), empty
- *   polls wait up to 300s (default 5s).
- *
- * The parameters mirror Codex's tool surface (cmd, workdir, shell, login,
- * yield_time_ms, max_output_tokens, tty); `tty: true` is rejected because
- * pipe-spawned processes have no PTY here.
- * - The built-in `bash` tool is disabled on session start so models trained
- *   on Codex's tool surface use the pair instead. The `process` tool stays
- *   active: its exit notifications are the alternative to polling.
- *
- * Known limitation (see issue #111): pipe-spawned processes have no
- * controlling terminal, and a non-interactive shell ignores SIGINT for some
- * commands. The kill path escalates SIGINT → SIGKILL, which covers the
- * common case.
- */
 import type { ChildProcess } from "node:child_process";
-// biome-ignore lint/plugin/@aliou/biome-plugins/pi-no-node-exec: long-lived streaming process that pi.exec() does not support
+
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import {
@@ -56,12 +19,12 @@ const MIN_YIELD_MS = 250;
 const MAX_YIELD_MS = 30_000;
 const DEFAULT_MAX_OUTPUT_TOKENS = 10_000;
 const BYTES_PER_TOKEN = 4;
-// Codex collects ~250ms after a stdin write before replying.
+
 const WRITE_SETTLE_MS = 250;
 const WRITE_MAX_MS = 30_000;
 const POLL_WAIT_MS = 5_000;
 const POLL_MAX_MS = 300_000;
-// SIGINT grace before the manager escalates to SIGKILL.
+
 const INTERRUPT_TIMEOUT_MS = 1_000;
 const MAX_BUFFERED_LINES = 5_000;
 const MAX_RAW_BUFFER_BYTES = 8 * 1024 * 1024;
@@ -100,7 +63,7 @@ function clampPollWaitMs(value: number | undefined): number {
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => {
     const timer = setTimeout(resolve, ms);
-    // Unref so a parked timer never keeps the event loop alive.
+
     timer.unref?.();
   });
 }
@@ -112,7 +75,7 @@ function stopProcessGroup(pid: number): void {
     try {
       process.kill(pid, "SIGKILL");
     } catch (_error) {
-      void _error; // The process already ended.
+      void _error;
     }
   }
 }
@@ -122,11 +85,6 @@ function processName(command: string, prefix: string): string {
   return `${prefix}-${executable.slice(0, 20)}-${Date.now().toString(36).slice(-4)}`;
 }
 
-/**
- * Collects output for one command. Before adoption the streams are read
- * directly; after adoption delta lines arrive over the logs channel and
- * pre-adoption output is replayed to pi-processes via the adopt payload.
- */
 class ExecSession {
   readonly child: ChildProcess;
   readonly lines: LogLine[] = [];
@@ -156,7 +114,6 @@ class ExecSession {
     });
   }
 
-  /** Resolve as soon as new output or the close event arrives, or ms elapse. */
   waitForChange(ms: number): Promise<void> {
     return new Promise<void>((resolve) => {
       const timer = setTimeout(() => done(), ms);
@@ -170,7 +127,6 @@ class ExecSession {
     });
   }
 
-  /** Resolves once the process closed, immediately if it already has. */
   exitOnce(): Promise<void> {
     if (this.exited) return Promise.resolve();
     return new Promise((resolve) => {
@@ -178,7 +134,6 @@ class ExecSession {
     });
   }
 
-  /** Wait until new output is available, the process exits, or ms elapse. */
   async waitForOutput(ms: number): Promise<void> {
     const deadline = Date.now() + ms;
     while (
@@ -190,17 +145,11 @@ class ExecSession {
     }
   }
 
-  /**
-   * Stop reading the streams. Call right before handing the child over: the
-   * event bus and the adopt reply are synchronous, so pi-processes installs
-   * its listeners before this returns and nothing is lost in between.
-   */
   detach(): void {
     this.child.stdout?.removeAllListeners("data");
     this.child.stderr?.removeAllListeners("data");
   }
 
-  /** Output produced since the last take, clipped to the token budget. */
   takeOutput(maxTokens: number): { text: string; originalTokens: number } {
     const chunk = this.lines.slice(this.cursor);
     this.cursor = this.lines.length;
@@ -231,7 +180,6 @@ class ExecSession {
     };
   }
 
-  /** Pre-adoption capture, replayed to pi-processes via the adopt payload. */
   takeRawBuffers(): { stdout: Buffer; stderr: Buffer } {
     const stdout = Buffer.concat(this.rawStdout);
     const stderr = Buffer.concat(this.rawStderr);
@@ -256,7 +204,6 @@ class ExecSession {
     this.wakeUp();
   }
 
-  /** Post-adoption delta lines from the logs channel. */
   appendLines(lines: LogLine[]): void {
     if (lines.length === 0) return;
     this.lines.push(...lines);
@@ -312,9 +259,6 @@ function spawnSession(
   shellPath?: string,
   login = true,
 ): ExecSession {
-  // Without an explicit shell, resolve like pi's native bash tool (handles
-  // NixOS etc.); its args already encode the right invocation. With an
-  // explicit shell, mirror Codex: login adds -l, then run -c.
   const shellConfig = getShellConfig();
   const shell = shellPath ?? shellConfig.shell;
   const args = shellPath
@@ -472,7 +416,7 @@ export default function codexExec(pi: ExtensionAPI) {
       pi.setActiveTools(active.filter((name) => name !== "bash"));
     }
   });
-  void offChunk; // Session-scoped: stays registered for the whole session.
+  void offChunk;
 
   pi.registerTool({
     name: "exec_command",
@@ -534,9 +478,6 @@ export default function codexExec(pi: ExtensionAPI) {
         };
       }
 
-      // Still running: hand the child over to pi-processes, then stream the
-      // rest over the logs channel. Stop reading before the handover — the
-      // event bus and the adopt reply are synchronous.
       session.detach();
       const initial = session.takeRawBuffers();
       const adopt = adoptProcess(
@@ -621,8 +562,6 @@ export default function codexExec(pi: ExtensionAPI) {
       const chunkId = nextChunkId++;
 
       if (params.chars === "\x03") {
-        // Ctrl-C: SIGINT to the process group; the manager escalates to
-        // SIGKILL after the grace period.
         await killProcess(
           pi,
           managed.processId,
@@ -643,7 +582,6 @@ export default function codexExec(pi: ExtensionAPI) {
         session.child.stdin.write(params.chars);
         await session.waitForOutput(clampWriteWaitMs(params.yield_time_ms));
       } else {
-        // Poll: wait for new output or process exit.
         await session.waitForOutput(clampPollWaitMs(params.yield_time_ms));
       }
 

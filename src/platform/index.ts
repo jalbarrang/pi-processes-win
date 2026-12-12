@@ -9,7 +9,6 @@ export function getPlatform(): ProcessPlatform {
   return process.platform === "win32" ? win32Platform : posixPlatform;
 }
 
-/** Swap the platform in tests without touching `process.platform`. */
 export function setPlatformForTests(platform: ProcessPlatform | null): void {
   override = platform;
 }

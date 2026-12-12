@@ -8,11 +8,6 @@ import {
 } from "./limits";
 import type { ManagedProcessRecord } from "./records";
 
-/**
- * The only thing the output splitter needs from persistence: appending a
- * completed line to the combined log. Keeping it structural stops the
- * application layer from importing the file-backed implementation.
- */
 export interface OutputLogSink {
   appendCombinedLine(
     file: string,
@@ -220,9 +215,6 @@ export class ProcessOutput {
       if (completeLines.length < MAX_LINES_PER_EMIT) completeLines.push(line);
       pending = Buffer.alloc(0);
       overflowed = true;
-      // The raw stdout/stderr log still has the complete bytes. Dropping the
-      // event-stream tail avoids turning one huge logical line into thousands
-      // of synthetic lines in UI buffers.
     } else {
       pending =
         pending.length === 0

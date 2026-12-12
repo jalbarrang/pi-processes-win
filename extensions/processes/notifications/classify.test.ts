@@ -82,12 +82,10 @@ describe("classifyProcessEnd", () => {
   });
 
   it("classifies exit code 0 with false success as success (success field takes precedence)", () => {
-    // success=true with exitCode 0 is the normal path
     expect(classifyProcessEnd(makeInfo({ success: true }))).toBe("success");
   });
 
   it("prioritizes killed status before success check", () => {
-    // Even if success were somehow true with killed status, killed takes precedence
     expect(
       classifyProcessEnd(
         makeInfo({ status: "killed", success: false, endReason: "signal" }),

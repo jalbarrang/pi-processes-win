@@ -92,8 +92,6 @@ function safeReply<T>(reply: (result: T) => void, result: T): void {
   try {
     reply(result);
   } catch {
-    // Reply callbacks are owned by the requester. Never let a bad requester
-    // break shared command listeners or create unhandled promise rejections.
     return;
   }
 }

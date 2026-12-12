@@ -160,19 +160,6 @@ function getStatusTone(
   return "muted";
 }
 
-/**
- * Extract process output from the tool-result content text.
- *
- * The content text is structured as:
- *   - a one- or two-line header with process metadata and filter;
- *   - the bounded output body;
- *   - optional running guidance and truncation notice;
- *   - a final `[Complete currently-retained logs: ...]` footer.
- *
- * The renderer uses details for metadata, guidance, truncation state, and log
- * paths. Only process output is returned here. Legacy content that has lost
- * its header through tail truncation is also accepted.
- */
 function extractOutputBody(
   contentText: string,
   details: OutputDetails,
@@ -185,8 +172,6 @@ function extractOutputBody(
     bodyStart++;
   }
 
-  // Use the final exact marker so process output containing the same text does
-  // not terminate the rendered preview.
   const footerStart = findLastLineIndex(
     lines,
     (line) => line === "[Complete currently-retained logs:",
@@ -218,7 +203,6 @@ function extractOutputBody(
 
   const body = lines.slice(bodyStart, bodyEnd);
 
-  // Trim leading/trailing blank lines while preserving internal blank lines.
   let start = 0;
   while (start < body.length && body[start] === "") {
     start++;

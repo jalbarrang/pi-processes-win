@@ -53,11 +53,6 @@ function createFakeManager() {
   };
 }
 
-/**
- * Real in-memory event bus with a spy listener on CHANNELS.NOTIFICATION so
- * tests assert on the payloads the service fans out rather than on Pi's
- * sendMessage (now handled by the delivery listener).
- */
 function createNotificationSpy(): {
   events: ReturnType<typeof createEventBus>;
   emitted: ProcessProtocolNotificationPayload[];
@@ -214,8 +209,6 @@ describe("NotificationService", () => {
     const spy = createNotificationSpy();
     const registry = createNotificationRegistry();
 
-    // External kills surface as context by default so the agent learns the
-    // process is gone rather than assuming it is still running.
     registry.register("proc_1", {});
 
     const service = createNotificationService({
@@ -622,7 +615,6 @@ describe("NotificationService", () => {
     });
     await flushQueuedMacrotasks();
 
-    // No config registered, but defaults resolve by kind: failure -> turn
     expect(spy.emitted).toHaveLength(1);
     expect(spy.emitted[0].attention).toBe("turn");
 
@@ -706,7 +698,6 @@ describe("NotificationService", () => {
       getProcess: (id) => processes.get(id) ?? null,
     });
 
-    // Process emits a matching line while running -> one live notification.
     fakeManager.emit({
       type: "process_output_changed",
       id: "proc_1",
@@ -714,7 +705,6 @@ describe("NotificationService", () => {
     });
     expect(spy.emitted).toHaveLength(1);
 
-    // Process finishes. handleProcessEnded is deferred to a macrotask.
     processes.set(
       "proc_1",
       makeInfo({
@@ -733,13 +723,10 @@ describe("NotificationService", () => {
     });
     await flushQueuedMacrotasks();
 
-    // process_ended emits a lifecycle notification and unregisters watches.
     const lifecycleEmits = spy.emitted.filter((e) => e.kind !== "log_match");
     expect(lifecycleEmits).toHaveLength(1);
     expect(registry.getWatchState("proc_1")).toBeNull();
 
-    // Clear: registry state is gone; simulate the manager having dropped the
-    // record. A belated process_output_changed for the cleared id arrives.
     processes.delete("proc_1");
     fakeManager.emit({
       type: "process_output_changed",
@@ -747,7 +734,6 @@ describe("NotificationService", () => {
       appendedText: [{ type: "stdout", text: "warning: stale line" }],
     });
 
-    // No further log-match notification is produced for the cleared process.
     expect(spy.emitted.filter((e) => e.kind === "log_match")).toHaveLength(1);
 
     service.dispose();
@@ -777,7 +763,6 @@ describe("NotificationService", () => {
   });
 
   it("uses custom onSuccess attention from config", async () => {
-    // Non-default value so this asserts the config path, not the default.
     const fakeManager = createFakeManager();
     const spy = createNotificationSpy();
     const registry = createNotificationRegistry();
@@ -831,7 +816,6 @@ describe("NotificationService", () => {
         }),
       });
 
-      // Config registered after emit but before the deferred handler runs
       registry.register("proc_1", { onFailure: "ignore" });
 
       await flushQueuedMacrotasks();
@@ -866,7 +850,6 @@ describe("NotificationService", () => {
         }),
       });
 
-      // killed is not forced display, so onKilled:context takes effect
       registry.register("proc_1", { onKilled: "context" });
 
       await flushQueuedMacrotasks();
@@ -901,7 +884,6 @@ describe("NotificationService", () => {
         }),
       });
 
-      // Dispose before the deferred handler fires
       service.dispose();
 
       await flushQueuedMacrotasks();

@@ -24,9 +24,6 @@ function makeProcess(overrides: Partial<ProcessInfo> = {}): ProcessInfo {
   };
 }
 
-// `theme.fg(color, text)` -> `{color:text}` keeps assertions legible. `bg`
-// is only relevant to the tab renderer, not the status widget, but is
-// included for completeness.
 const theme = {
   fg: (color: string, text: string) => `{${color}:${text}}`,
   bg: (_color: string, text: string) => text,
@@ -61,7 +58,7 @@ describe("renderStatusWidget", () => {
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain("{dim:ps: }");
     expect(lines[0]).toContain("{accent:dev}");
-    // No trailing state word: the dot carries the status.
+
     expect(lines[0]).not.toContain("running");
   });
 
@@ -85,9 +82,9 @@ describe("renderStatusWidget", () => {
       theme,
     );
     expect(lines).toHaveLength(1);
-    // The exited-success process name should NOT appear individually.
+
     expect(lines[0]).not.toContain("{success:build}");
-    // Summary token with check glyph and count.
+
     expect(lines[0]).toContain("{success:✓}");
     expect(lines[0]).toContain("1 done");
   });
@@ -114,10 +111,10 @@ describe("renderStatusWidget", () => {
       new Set(["proc_2"]),
     );
     expect(lines).toHaveLength(1);
-    // Failed process shown individually with error glyph and name.
+
     expect(lines[0]).toContain("{error:!}");
     expect(lines[0]).toContain("{error:lint}");
-    // No done summary since the only finished process failed.
+
     expect(lines[0]).not.toContain("done");
   });
 
@@ -259,7 +256,7 @@ describe("renderStatusWidget", () => {
     );
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain("{dim:  }");
-    // Live processes come before finished ones.
+
     expect(lines[0].indexOf("{accent:dev}")).toBeLessThan(
       lines[0].indexOf("{error:test}"),
     );
@@ -276,8 +273,7 @@ describe("renderStatusWidget", () => {
     const maxWidth = 30;
     const lines = renderStatusWidget(processes, theme, maxWidth);
     expect(lines).toHaveLength(1);
-    // truncateToWidth clamps the visible portion even though the mock theme
-    // inflates the measured widths, so result stays within bounds.
+
     expect(lines[0].length).toBeGreaterThan(0);
   });
 
@@ -288,7 +284,7 @@ describe("renderStatusWidget", () => {
       3,
     );
     expect(lines).toHaveLength(1);
-    // Truncated to at most 3 visible columns.
+
     expect(lines[0].length).toBeGreaterThan(0);
   });
 

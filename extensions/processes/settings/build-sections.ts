@@ -1,10 +1,3 @@
-/**
- * Build settings sections for the processes package.
- *
- * The first-level view stays focused. Extension-specific groups open focused
- * detail panels instead of expanding every setting into one long list.
- */
-
 import {
   type Scope,
   SettingsDetailEditor,

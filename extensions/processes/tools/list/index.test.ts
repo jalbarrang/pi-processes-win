@@ -61,7 +61,6 @@ describe("executeList duration", () => {
   });
 
   it("uses the actual run duration for stopped processes", () => {
-    // System time is far from the process window; duration must ignore it.
     vi.setSystemTime(9_000_000);
 
     const manager = makeManager([
@@ -106,7 +105,6 @@ describe("executeList duration", () => {
     const now = 500;
     vi.setSystemTime(now);
 
-    // startTime just ahead of `now` (clock skew / spawn race).
     const manager = makeManager([
       makeInfo({ startTime: now + 50, endTime: null, status: "running" }),
     ]);

@@ -12,7 +12,27 @@ During UI tests that require processes to be running, either give the user a pro
 
 - macOS: supported
 - Linux: supported
-- Windows: not supported (the manager relies on POSIX process groups)
+- Windows: supported natively (Git Bash, PowerShell 7, Windows PowerShell or cmd;
+  see `README.md` for shell selection and the force-kill semantics)
+
+## Code rules
+
+- **No comments in code.** `bun run lint` fails on any `//` or `/* */` comment,
+  including JSDoc, across `src`, `extensions`, `scripts`, `examples`, `tests` and
+  `test` (enforced by `scripts/check-no-comments.ts`). Code must be
+  self-documenting: precise names, types that encode intent, small functions.
+  Prose belongs in `AGENTS.md`, `README.md`, `docs/` and `skills/`.
+- **Lint runs on oxlint** (`.oxlintrc.json`) as a correctness gate.
+  `bun run lint` runs `oxlint --deny-warnings` and then the no-comments check, so
+  any finding fails the build and the pre-commit hook.
+- **Formatting runs on Biome** (`biome.json`, linter disabled). `bun run format`
+  formats and organises imports; it does not lint.
+- Comments cannot carry suppressions any more, so a rule a file genuinely cannot
+  satisfy is disabled per-path in `.oxlintrc.json` `overrides`, never inline.
+- Layering: `src/domain/**` imports nothing from Effect, node or pi;
+  `src/application/**` imports domain plus Effect; `src/infrastructure/**`
+  implements application ports; `src/facade/**` and `extensions/**` adapt to pi;
+  UI renderers stay free of Effect.
 
 ## Dependencies and scripts
 

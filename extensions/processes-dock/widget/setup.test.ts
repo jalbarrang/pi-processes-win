@@ -85,8 +85,6 @@ function createHarness(): Harness {
     ui,
   } as unknown as ExtensionContext;
 
-  // Register the core extension's request-reply handlers so the dock's
-  // requestProcessList / requestConfig / requestCombinedOutput calls resolve.
   events.on(CHANNELS.REQUEST_LIST, (payload) => {
     (payload as { reply: (r: ProcessInfo[]) => void }).reply(
       processList.slice(),

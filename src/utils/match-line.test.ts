@@ -17,9 +17,6 @@ describe("compileLineMatcher", () => {
     });
 
     it("never matches an empty literal pattern (no match-all footgun)", () => {
-      // An empty pattern would otherwise match every line via
-      // String#includes(""), firing a notification per line. Defend at the
-      // shared primitive; callers should treat "" as "no filter".
       const matcher = compileLineMatcher("", "literal");
       expect(matcher("anything")).toBe(false);
       expect(matcher("")).toBe(false);
@@ -38,9 +35,6 @@ describe("compileLineMatcher", () => {
     });
 
     it("never matches an empty regex pattern (no match-all footgun)", () => {
-      // An empty regex otherwise matches at every position and would fire a
-      // notification per line. Defend at the shared primitive; callers should
-      // treat "" as "no filter".
       const matcher = compileLineMatcher("", "regex");
       expect(matcher("anything")).toBe(false);
       expect(matcher("")).toBe(false);

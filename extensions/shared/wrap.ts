@@ -1,19 +1,5 @@
 import { visibleWidth } from "@earendil-works/pi-tui";
 
-/**
- * Wrap text to `maxWidth` display cells, returning one string per row.
- *
- * Walks graphemes, expands tabs to 3-column stops, handles wide characters
- * (never splits one across a row boundary), and carries open SGR state across
- * wrapped chunks so colours survive wrapping.
- *
- * Each returned chunk is padded to its row width and closed with a reset if
- * any SGR is left open.
- *
- * When `contIndent` > 0, the first row wraps to `maxWidth` and every
- * continuation row wraps to `maxWidth - contIndent` (the caller prepends the
- * indent prefix to those rows). This mirrors `less` narrowing wrapped rows.
- */
 export function wrapToWidth(
   text: string,
   maxWidth: number,
@@ -31,7 +17,7 @@ export function wrapToWidth(
       const slice = text.slice(index, index + rowWidth);
       rows.push(slice + " ".repeat(rowWidth - slice.length));
       index += rowWidth;
-      rowWidth = contWidth; // continuation rows are narrower
+      rowWidth = contWidth;
     }
     return rows;
   }
@@ -85,13 +71,12 @@ function wrapWithAnsiAndTabs(
   let width = 0;
   let rowWidth = firstWidth;
   let pendingAnsi = "";
-  /** SGR sequences seen so far that are still "open" (not reset). */
+
   let openSgr = "";
 
   const flushRow = () => {
     const padded = current + " ".repeat(rowWidth - width);
-    // Close any open SGR so colour does not bleed into the padding or the
-    // next row. The continuation row will re-open it.
+
     if (openSgr && !padded.trimEnd().endsWith(RESET)) {
       rows.push(`${padded}${RESET}`);
     } else {
@@ -107,8 +92,7 @@ function wrapWithAnsiAndTabs(
     const ansi = readAnsiSequence(text, index);
     if (ansi) {
       pendingAnsi += ansi;
-      // Track SGR state: a reset clears open styles; any other SGR
-      // accumulates so we can re-emit it at the start of continuation rows.
+
       if (SGR_PATTERN.test(ansi)) {
         if (ansi === RESET) {
           openSgr = "";
@@ -128,7 +112,7 @@ function wrapWithAnsiAndTabs(
           pendingAnsi = "";
         }
         flushRow();
-        // Re-emit open SGR at the start of the continuation row.
+
         if (openSgr) {
           current = openSgr;
         }
@@ -143,7 +127,6 @@ function wrapWithAnsiAndTabs(
       continue;
     }
 
-    // Gather a run of non-ANSI, non-tab characters, then segment it.
     let end = index;
     while (end < text.length && text[end] !== "\t") {
       const nextAnsi = readAnsiSequence(text, end);
@@ -159,7 +142,7 @@ function wrapWithAnsiAndTabs(
           pendingAnsi = "";
         }
         flushRow();
-        // Re-emit open SGR at the start of the continuation row.
+
         if (openSgr) {
           current = openSgr;
         }
@@ -175,7 +158,6 @@ function wrapWithAnsiAndTabs(
     index = end;
   }
 
-  // Flush the final row.
   if (pendingAnsi) {
     current += pendingAnsi;
   }

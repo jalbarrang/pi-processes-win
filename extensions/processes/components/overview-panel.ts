@@ -26,13 +26,6 @@ const BORDER = {
   h: "─",
 };
 
-/**
- * Local vendored variant of @aliou/pi-utils-ui Panel for /ps.
- *
- * The upstream Panel only supports a centered title. The overview needs
- * left/center/right header slots. Keep this small and local so it can be
- * upstreamed later without changing the rest of the /ps component.
- */
 export class OverviewPanel implements Component {
   private readonly title: string;
   private readonly headerLeft: string;

@@ -6,8 +6,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { importLegacyProcessConfig } from "./000-import-legacy-process-config";
 
-// Preserve any other named exports the package exposes, so a future change to
-// the SUT's imports doesn't silently hit `undefined`.
 vi.mock("@earendil-works/pi-coding-agent", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("@earendil-works/pi-coding-agent")>();
@@ -97,7 +95,7 @@ describe("000 import legacy process config", () => {
       legacyPath: legacyPath(),
     });
     expect(existsSync(currentPath())).toBe(false);
-    // Legacy file left untouched for manual recovery.
+
     expect(read(legacyPath())).toBe("{ this is not json");
   });
 

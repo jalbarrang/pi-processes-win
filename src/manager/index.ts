@@ -99,11 +99,6 @@ export class ProcessManager {
     });
   }
 
-  /**
-   * Adopt an externally spawned child process. The child must run in a
-   * detached process group with piped stdio (see
-   * ProcessRuntimeController.adopt for the full contract).
-   */
   adopt(
     name: string,
     command: string,
@@ -157,10 +152,6 @@ export class ProcessManager {
     return this.logStore.getCombinedOutput(managed.combinedFile, tailLines);
   }
 
-  /**
-   * Return output capped at 16 MiB per stream. Use getLogFiles() and stream
-   * the returned paths when an exact, unbounded read is required.
-   */
   getFullOutput(id: string): { stdout: string; stderr: string } | null {
     const managed = this.registry.getRecord(id);
     if (!managed) return null;

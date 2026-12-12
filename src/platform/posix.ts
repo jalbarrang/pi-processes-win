@@ -1,5 +1,5 @@
 import type { ChildProcess } from "node:child_process";
-// biome-ignore lint/plugin/@aliou/biome-plugins/pi-no-node-exec: long-lived streaming process management that pi.exec() does not support
+
 import { spawn } from "node:child_process";
 
 import { formatSignalInfo } from "../utils/signals";
@@ -16,8 +16,6 @@ export const posixPlatform: ProcessPlatform = {
   id: "posix",
 
   resolveShell(options: ResolveShellOptions): ShellSpec {
-    // A shell preference only means "bash" on POSIX; anything else is a
-    // Windows concept and ignored rather than silently mis-launching.
     const executable = resolveShellExecutable({
       configuredShell: options.configuredShellPath,
       knownPaths: defaultKnownShellPaths(options.env ?? process.env),
@@ -34,8 +32,7 @@ export const posixPlatform: ProcessPlatform = {
       cwd: options.cwd,
       env: options.env,
       stdio: ["pipe", "pipe", "pipe"],
-      // Spawned commands run in detached process groups so TERM/KILL can
-      // target the whole tree.
+
       detached: true,
     });
   },
@@ -47,7 +44,7 @@ export const posixPlatform: ProcessPlatform = {
       return true;
     } catch (error) {
       const err = error as NodeJS.ErrnoException;
-      // EPERM: exists, but we can't signal it
+
       return err.code === "EPERM";
     }
   },

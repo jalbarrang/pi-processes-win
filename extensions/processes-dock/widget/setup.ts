@@ -75,14 +75,12 @@ export function setupDockWidgets(
   let pendingRender: NodeJS.Timeout | null = null;
 
   const render = () => {
-    // A direct render supersedes any pending throttled render.
     if (pendingRender) {
       clearTimeout(pendingRender);
       pendingRender = null;
     }
     if (disposed) return;
-    // Re-read config live: /ps:settings can change dock height and the
-    // startup snapshot may predate the persisted merge.
+
     const liveConfig = requestConfig(events);
     const current = state.getState();
     const pinned = selectPinnedProcess(processes, current);
@@ -142,8 +140,7 @@ export function setupDockWidgets(
 
   const renderStatus = () => {
     if (disposed) return;
-    // Re-read config live so toggling showStatusWidget in /ps:settings takes
-    // effect without a restart.
+
     const liveConfig = requestConfig(events);
     if (!liveConfig.widget.showStatusWidget) {
       ctx.ui.setWidget(STATUS_WIDGET_KEY, undefined, {
@@ -157,9 +154,7 @@ export function setupDockWidgets(
       });
       return;
     }
-    // The width is only known at render time, so hand Pi a factory that
-    // renders against the actual belowEditor column count instead of baking a
-    // static width from process.stdout.columns (which drifts on resize / splits).
+
     ctx.ui.setWidget(
       STATUS_WIDGET_KEY,
       (_tui, theme: Theme) => ({
@@ -225,11 +220,6 @@ export function setupDockWidgets(
     }, REFRESH_THROTTLE_MS);
   };
 
-  // Throttle the widget re-render on high-frequency output events. State
-  // (previews, processLogStream, pinnedLines) is updated immediately by the
-  // callers; only the setWidget call is coalesced so a 10/s output stream
-  // does not rebuild the widget tree 10 times a second. User-initiated
-  // actions call render() directly, which cancels a pending scheduled render.
   const scheduleRender = () => {
     if (disposed || pendingRender) return;
     pendingRender = setTimeout(() => {
@@ -360,8 +350,6 @@ export function setupDockWidgets(
   };
 
   const handleStarted = () => {
-    // Set synchronously so a process that exits within the scheduleRefresh
-    // throttle window still counts as "seen running" for auto-close.
     hasSeenRunningProcess = true;
     pendingTerminalIds.clear();
     if (config.widget.dockDefaultState === "expanded") state.actions.expand();
@@ -413,11 +401,9 @@ export function setupDockWidgets(
 
   const handlePin = (payload: unknown) => {
     const command = payload as CommandPinPayload;
-    // COMMAND_PIN can arrive before the dock's throttled CHANGED refresh has
-    // run. Refresh the local snapshot first so expand/pin renders immediately
-    // against the current process list.
+
     processes = sortProcesses(requestProcessList(events));
-    // id: null unpins the dock (mirrors `/ps:pin clear`).
+
     if (command.id === null) {
       actions.setFocus(null);
       actions.expand();
@@ -520,7 +506,6 @@ function safeReply<T>(reply: (result: T) => void, result: T): void {
   try {
     reply(result);
   } catch {
-    // Reply callbacks are owned by the requester.
     return;
   }
 }

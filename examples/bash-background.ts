@@ -1,14 +1,3 @@
-/**
- * Example Bash tool override for Pi.
- *
- * Copy this file to ~/.pi/agent/extensions/bash-background.ts. It requires a
- * pi-processes version that provides the `processes:command:adopt` channel.
- *
- * - Press ctrl+shift+b to move a running Bash command to pi-processes.
- * - A tool timeout moves the command instead of stopping it.
- * - A command with no timeout moves after AUTO_BACKGROUND_MS.
- */
-// biome-ignore lint/plugin/@aliou/biome-plugins/pi-no-node-exec: long-lived streaming process that pi.exec() does not support
 import { type ChildProcess, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import {
@@ -75,7 +64,7 @@ function stopProcessGroup(pid: number): void {
     try {
       process.kill(pid, "SIGKILL");
     } catch (_error) {
-      void _error; // The process already ended.
+      void _error;
     }
   }
 }
@@ -117,7 +106,6 @@ export default function bashBackground(pi: ExtensionAPI) {
       }
       if (signal?.aborted) throw new Error("Command aborted");
 
-      // Resolve shell like pi's native bash tool (handles NixOS etc.).
       const shellConfig = getShellConfig();
       const child = spawn(shellConfig.shell, [...shellConfig.args, command], {
         cwd,
@@ -208,8 +196,6 @@ export default function bashBackground(pi: ExtensionAPI) {
         const background = (reason: BackgroundReason) => {
           if (settled || !child.pid) return;
 
-          // Stop reading first. The event bus and reply are synchronous, so
-          // pi-processes installs its listeners before this call returns.
           child.stdout?.off("data", onStdout);
           child.stderr?.off("data", onStderr);
 

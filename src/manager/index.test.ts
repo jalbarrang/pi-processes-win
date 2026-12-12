@@ -16,8 +16,6 @@ import type { ManagerEvent, ProcessInfo } from "../types";
 import { LIVE_STATUSES } from "../types";
 import { ProcessManager } from ".";
 
-// The manager itself is platform-neutral; these tests assert POSIX semantics
-// (signal names and numbers), so pin the POSIX adapter on any host OS.
 vi.mock("../platform", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../platform")>();
   return { ...actual, getPlatform: () => actual.posixPlatform };
@@ -468,8 +466,7 @@ describe("lifecycle events", () => {
   it("handles async spawn errors on null-pid starts without crashing", async () => {
     using manager = new ProcessManager();
     const events = collectEvents(manager);
-    // The async `error` event must be handled: attaching no listener would
-    // crash the host via uncaughtException and fail the whole test run.
+
     const info = await manager.start("test", "missing pid error", "/tmp");
     await new Promise((r) => setImmediate(r));
 
@@ -719,8 +716,6 @@ describe("kill", () => {
   });
 
   it("records a forced termination without a signal as killed", async () => {
-    // Windows: taskkill terminates the process, and Node reports exit code 1
-    // with signalCode null. That must not be recorded as a crash.
     vi.useFakeTimers();
     using manager = new ProcessManager();
     const pending = manager.start("test", "sleep 60", "/tmp");
@@ -856,7 +851,7 @@ describe("kill", () => {
     const info = await pending;
     const child = fakeProcesses.get(info.pid);
     assert(child, "fake child should exist");
-    // Make kill() a no-op so the process appears unkillable -> timeout.
+
     child.kill = () => {
       child.killed = true;
       return true;
@@ -867,9 +862,6 @@ describe("kill", () => {
     const result = await resultPromise;
     assert(!result.ok && result.reason === "timeout", "expected timeout");
 
-    // Now the process dies for real (the OS reaps it). The liveness tick must
-    // NOT reclassify it to killed/lost, clobber endReason, or emit a second
-    // process_ended. The kill() path already finalized it.
     const endedBefore = events.filter((e) => e.type === "process_ended").length;
     fakeProcesses.delete(info.pid);
     await vi.advanceTimersByTimeAsync(5000);
@@ -1218,7 +1210,7 @@ describe("adopt", () => {
     using manager = new ProcessManager();
     const child = makeAdoptableChild();
 
-    const big = Buffer.alloc(MAX_TAIL_READ_BYTES + 10_000, 0x41); // 'A'
+    const big = Buffer.alloc(MAX_TAIL_READ_BYTES + 10_000, 0x41);
     const tail = "TAIL_MARKER\n";
     const initialStdout = Buffer.concat([big, Buffer.from(tail)]);
 
@@ -1236,7 +1228,7 @@ describe("adopt", () => {
     assert(output, "output should exist");
     const fullStdout = output.stdout.join("\n");
     expect(fullStdout).toContain("TAIL_MARKER");
-    // The clamped buffer should not exceed MAX_TAIL_READ_BYTES.
+
     expect(Buffer.byteLength(fullStdout)).toBeLessThanOrEqual(
       MAX_TAIL_READ_BYTES + 100, // allow for line-splitting overhead
     );
@@ -1283,7 +1275,7 @@ describe("adopt", () => {
     using manager = new ProcessManager();
     const child = makeAdoptableChild();
     child.finish(0);
-    // Let the queued close event fire and the streams settle pre-adoption.
+
     await new Promise((resolve) => setTimeout(resolve, 0));
     child.stdout.destroy();
     child.stderr.destroy();

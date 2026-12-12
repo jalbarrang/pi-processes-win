@@ -37,8 +37,6 @@ test("adopts a real running child and captures output across handover", async ({
   const command = "echo pre; until [ -f go ]; do sleep 0.05; done; echo post";
   const child = spawnCommand(command, cwd);
 
-  // Play the adopter: capture foreground output by stream, then hand the
-  // child over.
   const initialStdout = await waitForOutput(child, "pre");
 
   const info = manager.adopt("adopted", command, cwd, child, {
@@ -102,6 +100,6 @@ test("routes initialStderr to the stderr log across handover", async ({
   const postIndex = output.stderr.indexOf("post-err");
   expect(preIndex).toBeGreaterThanOrEqual(0);
   expect(postIndex).toBeGreaterThan(preIndex);
-  // pre-handover stderr must not leak into the stdout log
+
   expect(output.stdout.indexOf("pre-err")).toBe(-1);
 });

@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error"
+  },
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import"],
+  "ignorePatterns": [
+    "spike/**",
+    "node_modules/**",
+    "tests/evals/vendor/**",
+    "schema.json"
+  ],
+  "rules": {
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "caughtErrors": "none",
+        "varsIgnorePattern": "^_"
+      }
+    ],
+    "no-control-regex": "error",
+    "unicorn/no-useless-spread": "error",
+    "unicorn/no-useless-undefined": "off",
+    "typescript/no-explicit-any": "error"
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/utils/ansi.ts",
+        "extensions/shared/display-text.ts",
+        "examples/**"
+      ],
+      "rules": {
+        "no-control-regex": "off"
+      }
+    }
+  ]
+}

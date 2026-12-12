@@ -15,7 +15,8 @@ export default async function processesLogsExtension(
   });
 
   pi.on("session_shutdown", () => {
-    for (const overlay of [...openOverlays]) overlay.dispose();
+    const overlays = Array.from(openOverlays);
     openOverlays.clear();
+    for (const overlay of overlays) overlay.dispose();
   });
 }

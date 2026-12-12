@@ -191,10 +191,6 @@ function buildBoundedOutput(
   });
   let content = composeOutputContent(parts, truncation, logFiles);
 
-  // The header, guidance, truncation notice, and log paths are part of the
-  // persisted content limit. JSON escaping can expand control characters, so
-  // keep the serialized content bounded too. Reduce the body budget until the
-  // complete result fits while keeping the newest output.
   for (let attempt = 0; attempt < 10; attempt++) {
     const excessBytes = Buffer.byteLength(content, "utf8") - MAX_OUTPUT_BYTES;
     const excessLines = countLines(content) - MAX_OUTPUT_TAIL_LINES;
@@ -217,8 +213,6 @@ function buildBoundedOutput(
     content = composeOutputContent(parts, truncation, logFiles);
   }
 
-  // Pathological metadata can consume the whole budget. Keep the final tail,
-  // which contains the truncation notice and complete-log paths, bounded.
   const finalTruncation = truncateTail(content, {
     maxBytes: MAX_OUTPUT_BYTES,
     maxLines: MAX_OUTPUT_TAIL_LINES,

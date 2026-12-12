@@ -125,7 +125,6 @@ describe("evaluateLogMatchers", () => {
       logMatches: [{ pattern: "error", stream: "stderr" }],
     });
 
-    // Pattern in stdout should not match when stream is stderr-only
     const stdoutResults = evaluateLogMatchers(
       matchers,
       [{ type: "stdout" as const, text: "error happened" }],
@@ -133,7 +132,6 @@ describe("evaluateLogMatchers", () => {
     );
     expect(stdoutResults).toHaveLength(0);
 
-    // Reset matcher state
     matchers[0].fired = false;
 
     const stderrResults = evaluateLogMatchers(
@@ -165,15 +163,12 @@ describe("evaluateLogMatchers", () => {
 
     const appended = [{ type: "stdout" as const, text: "ready" }];
 
-    // First match at t=1000
     const results1 = evaluateLogMatchers(matchers, appended, 1000);
     expect(results1).toHaveLength(1);
 
-    // Second match at t=2000 (within 15s cooldown) - should not fire
     const results2 = evaluateLogMatchers(matchers, appended, 2000);
     expect(results2).toHaveLength(0);
 
-    // Third match at t=16000 (after 15s cooldown) - should fire
     const results3 = evaluateLogMatchers(matchers, appended, 16_000);
     expect(results3).toHaveLength(1);
   });
@@ -319,7 +314,6 @@ describe("evaluateLogMatchers", () => {
       1000,
     );
 
-    // Should match the first matching line (stdout)
     expect(results).toHaveLength(1);
     expect(results[0].stream).toBe("stdout");
   });

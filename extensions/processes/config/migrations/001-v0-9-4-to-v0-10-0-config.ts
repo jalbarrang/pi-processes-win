@@ -61,18 +61,6 @@ export interface ConfigV0100 {
   };
 }
 
-/**
- * Config v0.9.4 -> v0.10.0 settings migration.
- *
- * Current sections with the same shape are copied through:
- * execution, interception, processList, output, and follow.
- *
- * Widget settings changed:
- * - widget.dockDefaultState "hidden" became "closed".
- * - widget.dockHeight keeps the same key but means dock log rows.
- * - widget.showStatusWidget is preserved (still controls the status widget).
- */
-
 function setIfDefined<T extends object, K extends keyof T>(
   target: T,
   key: K,
@@ -91,7 +79,6 @@ function migrateDockDefaultState(
   return undefined;
 }
 
-/** Config version this migration brings the config to. */
 export const CONFIG_VERSION_V0100 = "0.10.0";
 
 function compareSemver(a: string, b: string): number {
@@ -110,15 +97,10 @@ export function needsConfigV094ToV0100Migration(
   config: ProcessConfig,
   fromVersion: number | string = "0.0.0",
 ): boolean {
-  // Gate on content and version: the v0.9.4 projection drops keys added
-  // after v0.10.0, so it must never touch an already-stamped config.
   if (compareSemver(String(fromVersion), CONFIG_VERSION_V0100) >= 0) {
     return false;
   }
 
-  // Widen to string | undefined: the incoming config predates the migration,
-  // so its dockDefaultState can be "hidden" even though the static type says
-  // it cannot.
   const dockDefaultState: string | undefined = config.widget?.dockDefaultState;
   return dockDefaultState === "hidden";
 }

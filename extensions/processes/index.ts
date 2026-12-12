@@ -79,8 +79,9 @@ export default async function processesExtension(
     notificationService,
     disposers,
     disposeOverlays: () => {
-      for (const overlay of [...openOverlays]) overlay.dispose();
+      const overlays = Array.from(openOverlays);
       openOverlays.clear();
+      for (const overlay of overlays) overlay.dispose();
     },
   });
 }
@@ -102,11 +103,6 @@ function registerMigrationMessageNotifications(pi: ExtensionAPI): void {
   });
 }
 
-/**
- * Tell the user which shell background commands will run through, and warn
- * when discovery fell back to PowerShell so bash-flavoured commands
- * (`VAR=1 npm start`) stop working.
- */
 function registerShellNotice(pi: ExtensionAPI): void {
   pi.on("session_start", (_event, ctx) => {
     if (!ctx.hasUI) return;

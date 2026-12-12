@@ -7,13 +7,7 @@ const evalsDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(evalsDir, "..", "..");
 const agentDir = join(evalsDir, "agent-dir");
 
-/**
- * Pi resolves eval models from `<agentDir>/models.json`, a plain file with no
- * environment-variable interpolation. The Aperture base URL is private, so the
- * file cannot be committed. Generate it at run time instead, from `.env.test`.
- */
 export default async function setup(): Promise<void> {
-  // Real environment wins over .env.test, so CI secrets override local files.
   const envFile = join(repoRoot, ".env.test");
   if (existsSync(envFile) && !process.env.APERTURE_BASE_URL) {
     process.loadEnvFile(envFile);
@@ -46,7 +40,7 @@ export default async function setup(): Promise<void> {
             input: ["text"],
             reasoning: false,
             contextWindow: 262144,
-            // Capped deliberately: evals should never run away with output.
+
             maxTokens: 4096,
           },
           {

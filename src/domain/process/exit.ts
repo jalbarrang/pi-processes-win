@@ -1,10 +1,3 @@
-/**
- * Domain: how a process ended, independent of the operating system.
- *
- * The platform adapter turns raw `(exitCode, signalCode)` pairs into this,
- * so the rest of the system never branches on Windows-vs-POSIX semantics.
- */
-
 export const PROCESS_END_REASONS = [
   "exit",
   "signal",
@@ -16,12 +9,11 @@ export const PROCESS_END_REASONS = [
 
 export type ProcessEndReason = (typeof PROCESS_END_REASONS)[number];
 
-/** Platform identifier for exit classification. */
 export type RuntimePlatform = "posix" | "win32";
 
 export interface ProcessSignalInfo {
   name: string;
-  /** POSIX signal number, or `null` when the platform has no signals. */
+
   number: number | null;
   description: string;
 }
@@ -36,10 +28,6 @@ const SIGNAL_TABLE: Record<string, { number: number; description: string }> = {
   SIGALRM: { number: 14, description: "alarm" },
 };
 
-/**
- * Windows exit codes that carry meaning. Node reports them as signed 32-bit
- * integers, so look them up through `code >>> 0`.
- */
 const WINDOWS_EXIT_NOTES = new Map<number, string>([
   [0xc000013a, "interrupted (Ctrl+C / STATUS_CONTROL_C_EXIT)"],
   [0xc0000005, "access violation (0xC0000005)"],
@@ -52,7 +40,7 @@ export interface ExitClassification {
   reason: "exit" | "signal";
   success: boolean;
   signal: ProcessSignalInfo | null;
-  /** Human-readable detail for OS-specific terminations, else `null`. */
+
   note: string | null;
 }
 
@@ -75,13 +63,6 @@ export function formatSignalInfo(
   };
 }
 
-/**
- * Classify how a process ended.
- *
- * POSIX reports a real signal; Windows reports a plain exit code (often `1`
- * after `taskkill`) and Node synthesizes a signal name only when it did the
- * killing itself.
- */
 export function classifyExit(
   exitCode: number | null,
   signalCode: string | null,

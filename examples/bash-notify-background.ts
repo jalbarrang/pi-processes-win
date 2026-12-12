@@ -1,17 +1,3 @@
-/**
- * Example Bash tool override for Pi.
- *
- * Copy this file to ~/.pi/agent/extensions/bash-notify-background.ts. It
- * requires a pi-processes version that provides the `processes:command:adopt`
- * channel.
- *
- * The tool mirrors pi's native bash tool: same parameters (`command`,
- * `timeout`) and the same output streaming. The only difference is what a
- * timeout does. The native tool kills the process tree and fails. This one
- * hands the running command to pi-processes and returns the background
- * process id in the result so the agent can keep tracking the long-running job.
- */
-// biome-ignore lint/plugin/@aliou/biome-plugins/pi-no-node-exec: long-lived streaming process that pi.exec() does not support
 import { type ChildProcess, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import {
@@ -70,7 +56,7 @@ function stopProcessGroup(pid: number): void {
     try {
       process.kill(pid, "SIGKILL");
     } catch (_error) {
-      void _error; // The process already ended.
+      void _error;
     }
   }
 }
@@ -213,8 +199,6 @@ export default function bashNotifyBackground(pi: ExtensionAPI) {
         const background = () => {
           if (settled || !child.pid) return;
 
-          // Stop reading first. The event bus and reply are synchronous, so
-          // pi-processes installs its listeners before this call returns.
           child.stdout?.off("data", onStdout);
           child.stderr?.off("data", onStderr);
 

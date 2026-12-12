@@ -1,8 +1,3 @@
-/**
- * The subset of pi-processes' `ProcessInfo` this example reads. Kept local so
- * the folder can be copied into `~/.pi/agent/extensions/` without importing
- * the pi-processes sources.
- */
 export interface ManagedProcess {
   id: string;
   name: string;

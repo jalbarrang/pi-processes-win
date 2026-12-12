@@ -87,7 +87,7 @@ describe("renderLogLine", () => {
 
     expect(visibleWidth(line)).toBe(10);
     expect(line).toContain("→");
-    // The tail is clipped.
+
     expect(line).not.toContain("lazy");
   });
 
@@ -129,7 +129,6 @@ describe("renderLogLine", () => {
   });
 
   it("reserves room for a styled prefix", () => {
-    // Real themes emit zero-width ANSI, so the prefix costs its visible cells.
     const prefix = `${ESC}[2msrv │ ${ESC}[0m`;
     const line = renderLogLine(
       { type: "stdout", text: "a much longer log line" },
@@ -167,12 +166,11 @@ describe("renderLogLineWrap", () => {
       { theme, width: 10 },
     );
     expect(rows.length).toBeGreaterThanOrEqual(2);
-    // The first row should not have the continuation prefix.
+
     expect(rows[0].trimEnd()).toBe("the quick");
-    // Continuation rows should have the ↳ prefix (styled by the test theme).
+
     expect(rows[1]).toContain("↳");
-    // The full text should be visible across all rows. Strip styling
-    // tags and the continuation prefix to reconstruct the text.
+
     const combined = rows
       .map((r) =>
         r
@@ -193,8 +191,6 @@ describe("renderLogLineWrap", () => {
       { theme, width: 10 },
     );
     for (const row of rows) {
-      // stderr is toned with [warning]...[/warning]; continuation rows have
-      // the dim ↳ prefix before the tone.
       expect(row).toContain("[warning]");
     }
   });
@@ -206,8 +202,6 @@ describe("renderLogLineWrap", () => {
     );
     expect(rows.length).toBeGreaterThanOrEqual(2);
     for (const row of rows) {
-      // search-current is toned with [b][inv]...[/inv][/b]; continuation
-      // rows have the dim ↳ prefix before the tone.
       expect(row).toContain("[b]");
       expect(row).toContain("[inv]");
     }
@@ -220,9 +214,9 @@ describe("renderLogLineWrap", () => {
       { theme, width: 10 },
     );
     expect(rows.length).toBeGreaterThanOrEqual(2);
-    // First chunk starts with red SGR.
+
     expect(rows[0].includes(`${ESC}[31m`)).toBe(true);
-    // Continuation chunks should also contain the red SGR (re-opened).
+
     expect(rows[1].includes(`${ESC}[31m`)).toBe(true);
   });
 
@@ -232,9 +226,9 @@ describe("renderLogLineWrap", () => {
       { theme, width: 10 },
     );
     expect(rows.length).toBeGreaterThanOrEqual(2);
-    // First row: no continuation prefix.
+
     expect(rows[0]).not.toContain("↳");
-    // Continuation rows: have the dim ↳ prefix.
+
     for (const row of rows.slice(1)) {
       expect(row).toContain("↳");
     }

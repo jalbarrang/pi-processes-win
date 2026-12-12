@@ -1,7 +1,6 @@
 import { existsSync } from "node:fs";
 import { isAbsolute } from "node:path";
 
-/** POSIX bash locations, in the order pi itself would probe them. */
 export function defaultKnownShellPaths(
   env: NodeJS.ProcessEnv = process.env,
 ): string[] {

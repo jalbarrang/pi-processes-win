@@ -1,10 +1,3 @@
-/**
- * Settings registration for the processes extension.
- *
- * Uses @aliou/pi-utils-settings infrastructure for a /ps:settings command
- * with Global/Local/Memory tabs and sectioned settings.
- */
-
 import {
   createConfigStore,
   registerSettingsCommand,

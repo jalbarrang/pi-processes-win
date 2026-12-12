@@ -1,10 +1,3 @@
-/**
- * Domain: failures the process lifecycle can produce.
- *
- * Plain `Error` subclasses with a `_tag`, so the application layer can lift
- * them into Effect failures without the domain depending on Effect.
- */
-
 export abstract class ProcessDomainError extends Error {
   abstract readonly _tag: string;
 

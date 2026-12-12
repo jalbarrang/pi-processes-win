@@ -31,7 +31,6 @@ describe("classifyExit", () => {
   });
 
   it("explains a Windows Ctrl+C death instead of reporting a crash", () => {
-    // 0xC000013A arrives through Node as a signed int32.
     const result = classifyExit(-1073741510, null, "win32");
     expect(result.reason).toBe("exit");
     expect(result.success).toBe(false);

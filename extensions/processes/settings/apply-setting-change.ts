@@ -1,9 +1,3 @@
-/**
- * Apply a setting change to the core processes config.
- *
- * Logs/overview/dock settings are handled by their owning extensions.
- */
-
 import { setNestedValue } from "@aliou/pi-utils-settings";
 
 import type { ProcessConfig } from "../config";
@@ -30,6 +24,5 @@ export function applySettingChange(
     return updated;
   }
 
-  // Unknown field: fall through to default string storage
   return null;
 }

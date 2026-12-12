@@ -4,23 +4,14 @@ import type { AgentSession } from "@earendil-works/pi-coding-agent";
 
 import { createPiCodingAgentHarness } from "./vendor/pi-evals/pi-harness";
 
-/**
- * Absolute path to the processes extension entry point, loaded into the
- * isolated eval session via the patched `additionalExtensionPaths` option.
- */
 export const processesExtensionPath = fileURLToPath(
   new URL("../../extensions/processes/index.ts", import.meta.url),
 );
 
-/** Absolute path to the shipped pi-processes skill. */
 export const processesSkillPath = fileURLToPath(
   new URL("../../skills/pi-processes", import.meta.url),
 );
 
-/**
- * Tool-call arguments as plain JSON. The vendored harness constrains its
- * `output` to JsonValue, so everything here must stay JSON-safe.
- */
 type JsonObject = { [key: string]: JsonValue };
 type JsonValue = string | number | boolean | null | JsonValue[] | JsonObject;
 
@@ -47,10 +38,6 @@ export type ProcessEvalOutput = {
   processResults: ProcessEvalResult[];
 };
 
-/**
- * Harness with the processes extension loaded and no skill, so evals measure
- * the tool description and promptGuidelines alone.
- */
 export function createProcessesHarness(name = "processes-extension") {
   return createPiCodingAgentHarness({
     name,
@@ -59,10 +46,6 @@ export function createProcessesHarness(name = "processes-extension") {
   });
 }
 
-/**
- * Same as {@link createProcessesHarness} but with the pi-processes skill
- * available, for baseline/candidate comparisons of skill effectiveness.
- */
 export function createProcessesHarnessWithSkill(
   name = "processes-extension-with-skill",
 ) {
@@ -117,7 +100,6 @@ export function buildOutput(
   };
 }
 
-/** Every call to `toolName` in the session, in order. */
 function toolCallsNamed(
   session: Pick<AgentSession, "messages">,
   toolName: string,
@@ -136,7 +118,6 @@ function toolCallsNamed(
   return calls;
 }
 
-/** `process` calls narrowed to a single action. */
 export function callsWithAction(
   calls: ProcessToolCall[],
   action: string,
@@ -144,7 +125,6 @@ export function callsWithAction(
   return calls.filter((call) => call.arguments.action === action);
 }
 
-/** True when a `process` call declares at least one log watch. */
 export function hasLogMatchWatch(call: ProcessToolCall): boolean {
   const notify = call.arguments.notify;
   if (isJsonObject(notify) && Array.isArray(notify.logMatches)) {

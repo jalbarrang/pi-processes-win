@@ -26,8 +26,6 @@ export function executeList(
   const limited =
     filters.limit === null ? filtered : filtered.slice(0, filters.limit);
 
-  // Capture the reference time after listing so every process in `limited`
-  // has startTime <= now (avoids negative durations for just-spawned ones).
   const now = Date.now();
   const processes: ListProcess[] = limited.map((process) => ({
     ...process,

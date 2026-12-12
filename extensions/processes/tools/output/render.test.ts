@@ -286,8 +286,6 @@ describe("output render", () => {
       stderr: [],
     });
 
-    // Legacy details may still carry raw stdout/stderr arrays, but the renderer
-    // must ignore them and use the bounded content text instead.
     const legacyDetails = {
       ...makeDetails(),
       stdout: ["x".repeat(2 * 1024 * 1024)],

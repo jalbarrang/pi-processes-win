@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Validates .changeset/*.md files: frontmatter shape, package names, bump types.
+
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

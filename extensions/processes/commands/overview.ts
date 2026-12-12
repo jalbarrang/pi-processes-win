@@ -15,13 +15,6 @@ export interface OpenOverviewOptions {
   registerOverlay: (overlay: { dispose: () => void }) => () => void;
 }
 
-/**
- * Register the `/ps` overview/control panel.
- *
- * `/ps` replaces the editor while open (non-overlay `ctx.ui.custom`). It lives
- * in the core extension but talks to the manager exclusively over `pi.events`
- * protocol channels, so a future split-out stays cheap.
- */
 export function registerOverviewCommand(
   pi: Pick<ExtensionAPI, "registerCommand">,
   options: OpenOverviewOptions,

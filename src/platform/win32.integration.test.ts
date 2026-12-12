@@ -8,8 +8,6 @@ const onWindows = process.platform === "win32";
 
 describe.skipIf(!onWindows)("win32 process lifecycle (integration)", () => {
   it("resolves Git Bash by absolute path, not `bash` on PATH", () => {
-    // Regression guard: on a default Windows install `bash.exe` on PATH is the
-    // legacy WSL launcher in System32, which cannot use a `C:\...` cwd.
     const shell = win32Platform.resolveShell({ env: process.env });
     expect(shell.executable.toLowerCase()).not.toContain("\\system32\\");
     expect(shell.executable).toMatch(/bash\.exe$/i);
@@ -28,7 +26,6 @@ describe.skipIf(!onWindows)("win32 process lifecycle (integration)", () => {
       exited = true;
     });
 
-    // Give the shell a moment to exec the child.
     await delay(700);
     expect(win32Platform.isAlive(pid)).toBe(true);
 
@@ -40,7 +37,7 @@ describe.skipIf(!onWindows)("win32 process lifecycle (integration)", () => {
     }
 
     expect(win32Platform.isAlive(pid)).toBe(false);
-    // PID death is immediate; Node's exit notification is a later loop turn.
+
     await Promise.race([once(child, "exit"), delay(5000)]);
     expect(exited).toBe(true);
   }, 20000);

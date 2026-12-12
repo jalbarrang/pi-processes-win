@@ -3,9 +3,6 @@ import type { ShellPreference } from "../../../src/platform/types";
 import type { ProcessInfo } from "../../../src/types";
 import type { ProcessProtocolAttention } from "./notifications";
 
-// UI emits, core listens and calls reply synchronously.
-// Reply callbacks make this an in-process protocol, not serializable IPC/RPC.
-
 export interface ProcessProtocolWakeWatch {
   pattern: string;
   mode: "literal" | "regex";
@@ -72,7 +69,7 @@ export interface RequestFileSizePayload {
 export interface ProcessProtocolConfig {
   execution: {
     shellPath: string | undefined;
-    /** Which shell family to prefer; "auto" discovers Git Bash, then pwsh. */
+
     shellKind: ShellPreference;
   };
   interception: {

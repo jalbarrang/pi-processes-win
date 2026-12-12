@@ -33,8 +33,6 @@ describe("wrapToWidth", () => {
   });
 
   it("never splits a wide character across rows", () => {
-    // Each CJK char is 2 cells. With width 3, one char (2 cells) fits but
-    // two (4 cells) do not, so each row holds one char + 1 space pad.
     const rows = wrapToWidth("\u65e5\u672c\u8a9e", 3);
     expect(rows).toHaveLength(3);
     expect(visibleWidth(rows[0])).toBe(3);
@@ -49,11 +47,11 @@ describe("wrapToWidth", () => {
     for (const row of rows) {
       expect(visibleWidth(row)).toBe(8);
     }
-    // The first chunk should start with the SGR opener.
+
     expect(rows[0].startsWith(RED)).toBe(true);
-    // Every continuation chunk should re-open the colour so it is not lost.
+
     expect(rows[1].startsWith(RED)).toBe(true);
-    // The last chunk should end with a reset.
+
     expect(rows[rows.length - 1].trimEnd().endsWith(RESET)).toBe(true);
   });
 
@@ -61,17 +59,15 @@ describe("wrapToWidth", () => {
     const text = `${RED}red${RESET} normal text here that is long`;
     const rows = wrapToWidth(text, 8);
     expect(rows.length).toBeGreaterThanOrEqual(2);
-    // The first row starts with RED (it contains the red text + reset).
+
     expect(rows[0].startsWith(RED)).toBe(true);
-    // Continuation rows after the reset should NOT start with RED.
+
     for (const row of rows.slice(1)) {
       expect(row.startsWith(RED)).toBe(false);
     }
   });
 
   it("expands tabs to 3 columns when wrapping", () => {
-    // A tab is 3 cells; with width 6 the tab + "ab" (5 cells) fits on row 1,
-    // and the remaining text wraps to row 2.
     const rows = wrapToWidth("\tabcdef", 6);
     expect(rows.length).toBeGreaterThanOrEqual(2);
     for (const row of rows) {
@@ -86,7 +82,7 @@ describe("wrapToWidth", () => {
     for (const row of rows) {
       expect(visibleWidth(row)).toBe(6);
     }
-    // No row should contain a partial surrogate pair.
+
     for (const row of rows) {
       expect(row).not.toMatch(/[\uD800-\uDBFF]$/u);
     }
@@ -98,11 +94,10 @@ describe("wrapToWidth", () => {
   });
 
   it("narrows continuation rows when contIndent is set", () => {
-    // With contIndent=2, first row gets 10 cells, continuation rows get 8.
     const rows = wrapToWidth("the quick brown fox jumps", 10, 2);
     expect(rows.length).toBeGreaterThanOrEqual(2);
     expect(visibleWidth(rows[0])).toBe(10);
-    // Continuation rows are narrower (8 cells of text content).
+
     for (const row of rows.slice(1)) {
       expect(visibleWidth(row)).toBe(8);
     }
