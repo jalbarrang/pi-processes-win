@@ -1,4 +1,4 @@
-# @jalbarrang/pi-processes-win
+# @jalbarrang/pi-processes
 
 ## 0.1.0
 

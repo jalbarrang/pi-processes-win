@@ -1,5 +1,5 @@
 {
-  "name": "@jalbarrang/pi-processes-win",
+  "name": "@jalbarrang/pi-processes",
   "version": "0.1.0",
   "description": "Background process management for Pi, with native Windows support.",
   "license": "MIT",

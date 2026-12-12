@@ -33,7 +33,7 @@ You can then inspect, pin, stop, or clear those processes from the UI.
 From npm:
 
 ```bash
-pi install npm:@jalbarrang/pi-processes-win
+pi install npm:@jalbarrang/pi-processes
 ```
 
 Published packages ship a prebuilt, tree-shaken bundle in `dist/`, so installing
