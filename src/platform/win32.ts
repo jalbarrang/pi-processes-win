@@ -2,7 +2,7 @@ import type { ChildProcess } from "node:child_process";
 // biome-ignore lint/plugin/@aliou/biome-plugins/pi-no-node-exec: long-lived streaming process management and taskkill/PPID sweeps that pi.exec() does not support
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { dirname, join } from "node:path";
 
 import type { ProcessSignalInfo } from "../types";
 import type {
@@ -48,7 +48,9 @@ function findOnPath(executable: string, env: NodeJS.ProcessEnv): string | null {
 }
 
 function shellKindOf(executable: string): ShellKind {
-  const name = basename(executable).toLowerCase();
+  // Parse both separators explicitly: this helper also runs on POSIX (CI),
+  // where `basename()` would return the whole `C:\...\pwsh.exe` string.
+  const name = executable.split(/[\\/]/).pop()?.toLowerCase() ?? "";
   if (name.startsWith("pwsh")) return "pwsh";
   if (name === "powershell.exe") return "powershell";
   if (name === "cmd.exe") return "cmd";
