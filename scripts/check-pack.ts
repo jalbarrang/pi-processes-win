@@ -30,7 +30,6 @@ const forbidden: ReadonlyArray<[RegExp, string]> = [
   [/^extensions\//, "extension sources"],
   [/^test\//, "bun specs"],
   [/^tests\//, "eval tests"],
-  [/^spike\//, "spike harness"],
   [/^scripts\//, "build scripts"],
   [/^docs\//, "docs"],
   [/^examples\//, "examples"],

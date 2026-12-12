@@ -40,7 +40,7 @@
               "pattern": "^\\d{1,15}(\\.\\d{1,15})?(\\.\\d{1,15})?$"
             }
           ],
-          "description": "Config schema version, stamped by migrations. Current version: 0.10.6."
+          "description": "Config schema version, stamped by migrations. Current version: 0.1.0."
         }
       },
       "additionalProperties": false

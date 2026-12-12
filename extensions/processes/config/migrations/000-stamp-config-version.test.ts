@@ -5,14 +5,14 @@ import type { ProcessConfig } from "../types";
 import {
   configVersionStampMigration,
   PROCESS_CONFIG_VERSION,
-} from "./002-stamp-config-version";
+} from "./000-stamp-config-version";
 
 vi.mock("@earendil-works/pi-coding-agent", async (importOriginal) => {
   const actual = await importOriginal<object>();
   return { ...actual, getAgentDir: () => "/fake/agent" };
 });
 
-describe("002 stamp config version", () => {
+describe("stamp config version", () => {
   it("stamps the current version when loading settings", async () => {
     const filePath = "/fake/agent/extensions/version-stamp.json";
     vol.mkdirSync("/fake/agent/extensions", { recursive: true });

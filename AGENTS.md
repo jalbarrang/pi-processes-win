@@ -12,12 +12,6 @@ During UI tests that require processes to be running, either give the user a pro
 
 - macOS: supported
 - Linux: supported
-- Windows: not supported (the manager relies on POSIX process groups)
-
-## Platform support
-
-- macOS: supported
-- Linux: supported
 - Windows: supported natively (Git Bash, PowerShell 7, Windows PowerShell or cmd;
   see `README.md` for shell selection and the force-kill semantics)
 
@@ -56,7 +50,7 @@ Runtime code is bundled, so `effect` and `@aliou/*` are `devDependencies`: they 
 
 Scripts live in `package.json`. The non-obvious ones:
 
-- `bun run gen:schema` regenerates `schema.json` from `extensions/processes/config/types.ts`; `bun run check:schema` verifies it. The `--version` flag in both scripts must match `PROCESS_CONFIG_VERSION`, exported by the terminal migration in `extensions/processes/config/migrations/` (the loader stamps each migration's declared `version` after a successful run).
+- `bun run gen:schema` regenerates `schema.json` from `extensions/processes/config/types.ts`; `bun run check:schema` verifies it. The `--version` flag in both scripts must match `PROCESS_CONFIG_VERSION`, exported by the version-stamp migration in `extensions/processes/config/migrations/` (the loader stamps each migration's declared `version` after a successful run).
 - When editing changesets, run `bun run check:changesets` to validate frontmatter, package names, and bump types; the pre-commit hook also runs it.
 
 ## Build

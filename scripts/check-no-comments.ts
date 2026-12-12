@@ -4,7 +4,7 @@ import { join, relative } from "node:path";
 import ts from "typescript";
 
 const ROOTS = ["src", "extensions", "scripts", "examples", "tests", "test"];
-const EXCLUDED = ["spike", "node_modules", ".git", "dist"];
+const EXCLUDED = ["node_modules", ".git", "dist"];
 const SOURCE_EXTENSIONS = [
   ".ts",
   ".tsx",

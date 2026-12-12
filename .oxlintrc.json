@@ -5,7 +5,6 @@
   },
   "plugins": ["eslint", "typescript", "unicorn", "oxc", "import"],
   "ignorePatterns": [
-    "spike/**",
     "node_modules/**",
     "tests/evals/vendor/**",
     "dist/**",

@@ -1,5 +1,5 @@
 export { DEFAULT_CONFIG } from "./defaults";
-export { configLoader, drainImportMessages, loadProcessConfig } from "./loader";
+export { configLoader, loadProcessConfig } from "./loader";
 export { migrations } from "./migrations";
 export {
   PROCESS_CONFIG_SCHEMA_URL,

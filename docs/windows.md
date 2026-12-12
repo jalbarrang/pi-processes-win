@@ -1,10 +1,7 @@
-# Windows spike findings
+# Windows findings
 
 Measured on Windows 11 (10.0.26200), Node 26.5.0, Git Bash at
 `C:\Program Files\Git\bin\bash.exe`, pwsh 7.7.1, Windows PowerShell 5.1.
-Scripts: `probe.mjs`, `probe2.mjs`, `probe3.mjs`, `fixture-server.mjs`.
-
-Run them with `node spike/probe.mjs` from a checkout with `node-pty` installed.
 
 ## Results that drove the port
 

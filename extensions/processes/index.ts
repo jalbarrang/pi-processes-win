@@ -5,7 +5,7 @@ import { resolveShell } from "../../src/infrastructure/shell";
 import { registerClearCommand } from "./commands/clear";
 import { registerKillCommand } from "./commands/kill";
 import { registerOverviewCommand } from "./commands/overview";
-import { configLoader, drainImportMessages, loadProcessConfig } from "./config";
+import { configLoader, loadProcessConfig } from "./config";
 import { registerCommandHandlers } from "./handlers/commands";
 import { registerNotificationDelivery } from "./handlers/notifications";
 import { registerRequestHandlers } from "./handlers/requests";
@@ -88,10 +88,7 @@ export default async function processesExtension(
 
 function registerMigrationMessageNotifications(pi: ExtensionAPI): void {
   pi.on("session_start", (_event, ctx) => {
-    const messages = [
-      ...drainImportMessages(),
-      ...configLoader.drainMessages(),
-    ];
+    const messages = configLoader.drainMessages();
     if (messages.length === 0) return;
 
     const formattedMessages = messages.map((m) => `- ${m}`);

@@ -10,7 +10,7 @@ adapter and adds a Windows implementation, so the whole feature set works
 natively — no WSL, no Git Bash session required.
 
 See [Windows specifics](#windows-specifics) for what is different and
-[`spike/FINDINGS.md`](spike/FINDINGS.md) for the measurements behind each
+[`docs/windows.md`](docs/windows.md) for the measurements behind each
 decision.
 
 This extension lets Pi keep long-running commands alive while the conversation continues. It is useful for dev servers, test watchers, local APIs, builds, and log tails.
@@ -18,8 +18,6 @@ This extension lets Pi keep long-running commands alive while the conversation c
 ## Let Pi keep working while processes run
 
 When a task needs a long-running command, Pi can start it in the background by itself and keep helping with the rest of the work.
-
-[![Pi starts a long-running process and keeps working](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/agent-starts-processes.gif)](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/agent-starts-processes.mp4)
 
 That means Pi can, for example:
 
@@ -206,24 +204,6 @@ These packages are more about watching, waking, or surfacing process state than 
 
 [`examples/`](./examples) has extension snippets you can copy to `~/.pi/agent/extensions/` and adapt. See [`examples/README.md`](./examples/README.md) for what each one does.
 
-## Feature demos
-
-**Watch a file-backed log and recover from an error**
-
-[![Watch a file-backed log and recover from an error](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/debug-from-log.gif)](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/debug-from-log.mp4)
-
-**Open the log overlay and inspect output**
-
-[![Open the log overlay and inspect output](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/inspect-logs.gif)](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/inspect-logs.mp4)
-
-**Stop and clear processes**
-
-[![Stop and clear processes](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/stop-and-clear.gif)](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/stop-and-clear.mp4)
-
-**Send input to a running process**
-
-[![Send input to a running process](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/send-input.gif)](https://assets.aliou.me/pi-extensions/demos/processes/v0.10.0/send-input.mp4)
-
 ## Contributing
 
 For development, testing, docs generation, and extension internals, see [CONTRIBUTING.md](./CONTRIBUTING.md).
@@ -231,5 +211,4 @@ For development, testing, docs generation, and extension internals, see [CONTRIB
 ## License
 
 MIT. Forked from [`aliou/pi-processes`](https://github.com/aliou/pi-processes);
-[`LICENSE`](LICENSE) carries both copyright lines. The demo recordings above are
-hosted by the upstream project and show the unmodified Pi UI.
+[`LICENSE`](LICENSE) carries both copyright lines.
