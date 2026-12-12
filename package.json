@@ -53,11 +53,9 @@
     "typebox": "*"
   },
   "devDependencies": {
-    "@aliou/biome-plugins": "0.18.1",
     "@aliou/pi-utils-settings": "0.24.0",
     "@aliou/pi-utils-ui": "0.6.0",
     "@aliou/sh": "0.4.0",
-    "@biomejs/biome": "2.6.4",
     "@changesets/cli": "^2.27.11",
     "@earendil-works/pi-ai": "1.4.0",
     "@earendil-works/pi-coding-agent": "1.4.0",
@@ -70,6 +68,7 @@
     "husky": "^9.1.7",
     "memfs": "^4.57.2",
     "node-pty": "1.2.0-beta.19",
+    "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
     "ts-json-schema-generator": "^2.9.0",
     "typebox": "1.3.27",
@@ -84,7 +83,7 @@
     "typecheck": "tsc --noEmit",
     "typecheck:evals": "tsc --noEmit -p tests/evals/tsconfig.json",
     "lint": "oxlint --deny-warnings && bun scripts/check-no-comments.ts",
-    "format": "biome check --write",
+    "format": "oxfmt \"**/*.ts\" \"**/*.json\"",
     "gen:schema": "pi-settings-schema -p extensions/processes/config/types.ts -t ProcessConfig -o schema.json --version 0.10.6",
     "check:schema": "pi-settings-schema -p extensions/processes/config/types.ts -t ProcessConfig -o schema.json --version 0.10.6 --check",
     "check:changesets": "bun scripts/check-changesets.ts",

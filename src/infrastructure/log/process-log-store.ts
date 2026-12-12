@@ -136,7 +136,7 @@ export class ProcessLogStore {
     const rawFile = source === "stdout" ? paths.stdoutFile : paths.stderrFile;
     return Boolean(
       this.writers.get(rawFile)?.shouldPause() ||
-        this.writers.get(paths.combinedFile)?.shouldPause(),
+      this.writers.get(paths.combinedFile)?.shouldPause(),
     );
   }
 
@@ -403,7 +403,7 @@ function decodeUtf8Bounded(buffer: Buffer, maxOutputBytes: number): string {
   const parts: string[] = [];
   let remaining = maxOutputBytes;
 
-  for (let offset = 0; offset < buffer.length && remaining > 0; ) {
+  for (let offset = 0; offset < buffer.length && remaining > 0;) {
     const end = Math.min(buffer.length, offset + TAIL_CHUNK_BYTES);
     const text = decoder.decode(buffer.subarray(offset, end), {
       stream: end < buffer.length,

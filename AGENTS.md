@@ -31,8 +31,8 @@ During UI tests that require processes to be running, either give the user a pro
 - **Lint runs on oxlint** (`.oxlintrc.json`) as a correctness gate.
   `bun run lint` runs `oxlint --deny-warnings` and then the no-comments check, so
   any finding fails the build and the pre-commit hook.
-- **Formatting runs on Biome** (`biome.json`, linter disabled). `bun run format`
-  formats and organises imports; it does not lint.
+- **Formatting runs on oxfmt** (`.oxfmtrc.json`, 80-column output). `bun run format`
+  formats TypeScript and JSON files; it does not lint and does not reorder imports.
 - Comments cannot carry suppressions any more, so a rule a file genuinely cannot
   satisfy is disabled per-path in `.oxlintrc.json` `overrides`, never inline.
 - Layering: `src/domain/**` imports nothing from Effect, node or pi;

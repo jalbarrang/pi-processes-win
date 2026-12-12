@@ -57,7 +57,8 @@ interface ProcessOutputEventBufferState {
 }
 
 export interface ManagedProcessRecord
-  extends ProcessPublicState,
+  extends
+    ProcessPublicState,
     ProcessRuntimeState,
     ProcessLogState,
     ProcessLineBufferState,

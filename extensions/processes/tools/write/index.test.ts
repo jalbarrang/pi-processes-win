@@ -65,9 +65,10 @@ describe("executeWrite", () => {
   });
 
   it("surfaces the manager's reason on failure", () => {
-    const writeToStdin = vi.fn(
-      (): WriteResult => ({ ok: false, reason: "stdin_closed" }),
-    );
+    const writeToStdin = vi.fn((): WriteResult => ({
+      ok: false,
+      reason: "stdin_closed",
+    }));
     const manager = makeManager({ writeToStdin });
 
     const details = executeWrite(

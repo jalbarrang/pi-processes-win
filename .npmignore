@@ -21,7 +21,7 @@ tsconfig.json
 vitest.config.ts
 vitest.e2e.config.ts
 vitest.windows.config.ts
-biome.json
+.oxfmtrc.json
 .oxlintrc.json
 .gitignore
 .gitattributes
