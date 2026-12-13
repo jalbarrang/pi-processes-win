@@ -38,7 +38,7 @@ jobs:
       # tests/evals/vendor/ is gitignored, so CI vendors the harness itself
       # using the same script the sync-pi-evals skill runs locally.
       - name: Vendor pi-evals harness
-        run: ./.agents/skills/sync-pi-evals/scripts/sync-pi-evals.sh
+        run: bun .agents/skills/sync-pi-evals/scripts/sync-pi-evals.ts
 
       - name: Typecheck evals
         run: bun run typecheck:evals

@@ -10,7 +10,7 @@ resulting tool calls. They measure agent behaviour (does it poll? does it reach 
 correctness. Unit behaviour belongs in `src/**/*.test.ts` and `extensions/**/*.test.ts`.
 
 Prerequisite: the vendored harness must be present at `tests/evals/vendor/pi-evals/`. If it is missing, run
-`./.agents/skills/sync-pi-evals/scripts/sync-pi-evals.sh` (see the `sync-pi-evals` skill). Nothing here works
+`bun .agents/skills/sync-pi-evals/scripts/sync-pi-evals.ts` (see the `sync-pi-evals` skill). Nothing here works
 without it.
 
 ## Layout
@@ -24,15 +24,15 @@ without it.
 - `tests/evals/vendor/` — gitignored. Produced by `sync-pi-evals`.
 - `tests/evals/vitest.config.ts` — separate config; `include: ["tests/evals/**/*.eval.ts"]`, long timeouts, no parallelism, no
   global mocks (the unit `vitest.config.ts` mocks `node:fs` via memfs, which would break real process spawning).
-- `tests/evals/tsconfig.json` — separate project so `pnpm typecheck` stays green when `tests/evals/vendor/` is absent.
+- `tests/evals/tsconfig.json` — separate project so `bun run typecheck` stays green when `tests/evals/vendor/` is absent.
 
 ## Running
 
 ```bash
-pnpm test:evals                            # whole suite
-pnpm test:evals tests/evals/smoke.eval.ts        # one file
-pnpm test:evals -t "smoke"                 # one test by name
-pnpm typecheck:evals                 # after sync or harness edits, costs nothing
+bun run test:evals                            # whole suite
+bun run test:evals tests/evals/smoke.eval.ts        # one file
+bun run test:evals -t "smoke"                 # one test by name
+bun run typecheck:evals                 # after sync or harness edits, costs nothing
 ```
 
 No environment variables required. `tests/evals/vitest.config.ts` pins everything that decides which model runs:

@@ -7,7 +7,7 @@ a log watch, does it background with `&` instead of the `process` tool.
 Unit behavior belongs in `src/**/*.test.ts` and `extensions/**/*.test.ts`. Integration with real child processes
 belongs in `src/e2e/` and `extensions/e2e/`. Only agent *behavior* belongs here.
 
-Evals make real, paid model calls. They are not part of `pnpm test` and never run on push in CI.
+Evals make real, paid model calls. They are not part of `bun run test` and never run on push in CI.
 
 ## Ours vs vendored
 
@@ -21,7 +21,7 @@ Two kinds of code live in this directory, and the distinction matters when somet
 | `*.eval.ts` | The evals themselves. |
 | `global-setup.ts` | Generates `agent-dir/models.json` from `.env.test` / the environment before any eval runs. |
 | `vitest.config.ts` | Eval-only Vitest config: pins the agent dir, provider, and model; long timeouts; no global mocks. |
-| `tsconfig.json` | Separate TS project so `pnpm typecheck` stays green when `vendor/` is absent. |
+| `tsconfig.json` | Separate TS project so `bun run typecheck` stays green when `vendor/` is absent. |
 | `patches/` | Patches applied to the vendored harness after each sync. |
 | `README.md` | This file. |
 
@@ -38,7 +38,7 @@ Two kinds of code live in this directory, and the distinction matters when somet
 in from the pi repo at a pinned tag by:
 
 ```bash
-./.agents/skills/sync-pi-evals/scripts/sync-pi-evals.sh
+bun .agents/skills/sync-pi-evals/scripts/sync-pi-evals.ts
 ```
 
 CI runs that same script in the gated `evals` job. See the `sync-pi-evals` skill for ref selection and dependency
@@ -62,14 +62,14 @@ load exactly 1 extension(s), got 0` rather than silently passing with no `proces
 ## Running
 
 ```bash
-pnpm typecheck:evals
-pnpm test:evals tests/evals/harness.eval.ts
-pnpm test:evals tests/evals/smoke.eval.ts
-pnpm test:evals tests/evals/guidance.eval.ts
-pnpm test:evals
+bun run typecheck:evals
+bun run test:evals tests/evals/harness.eval.ts
+bun run test:evals tests/evals/smoke.eval.ts
+bun run test:evals tests/evals/guidance.eval.ts
+bun run test:evals
 ```
 
-First run `pnpm typecheck:evals`; it needs the vendored harness present but costs nothing. `harness.eval.ts` also makes no model calls: it checks result guards with synthetic returned details.
+First run `bun run typecheck:evals`; it needs the vendored harness present but costs nothing. `harness.eval.ts` also makes no model calls: it checks result guards with synthetic returned details.
 
 ### Artifacts
 
