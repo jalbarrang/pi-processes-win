@@ -453,7 +453,7 @@ export function layer(
         Effect.gen(function* () {
           for (;;) {
             const record = yield* recordOf(id);
-            if (!record || record.endTime !== null) return;
+            if (!record || isFinishedStatus(record.status)) return;
             yield* Effect.sleep("20 millis");
           }
         });
@@ -635,19 +635,19 @@ export function layer(
           spawner.signal(record.pid, signal);
 
           const deadline = Date.now() + timeoutMs;
-          while (record.endTime === null && Date.now() < deadline) {
+          while (!isFinishedStatus(record.status) && Date.now() < deadline) {
             yield* Effect.sleep("25 millis");
           }
 
-          if (record.endTime === null && spawner.isAlive(record.pid)) {
+          if (!isFinishedStatus(record.status) && spawner.isAlive(record.pid)) {
             const handle = Option.getOrUndefined(
               HashMap.get(yield* Ref.get(handles), key),
             );
             handle?.kill();
             const killDeadline = Date.now() + 2000;
             while (
-              record.endTime === null &&
-              spawner.isAlive(record.pid) &&
+              !isFinishedStatus(record.status) &&
+              (spawner.isAlive(record.pid) || record.endTime !== null) &&
               Date.now() < killDeadline
             ) {
               yield* Effect.sleep("25 millis");

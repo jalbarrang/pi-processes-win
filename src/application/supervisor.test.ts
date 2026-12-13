@@ -5,7 +5,19 @@ import { type ChildHandle, Spawner } from "./ports";
 import { ProcessSupervisor, layer as supervisorLayer } from "./supervisor";
 import { logsLayer } from "../infrastructure/log";
 import { ProcessLogStore } from "../infrastructure/log/process-log-store";
+import type { ProcessLogPaths } from "./records";
 import type { ManagerEvent } from "../types";
+
+class SlowFinishLogStore extends ProcessLogStore {
+  constructor(private readonly finishDelayMs: number) {
+    super();
+  }
+
+  override async finish(paths: ProcessLogPaths): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, this.finishDelayMs));
+    return super.finish(paths);
+  }
+}
 
 interface Harness {
   readonly handle: ChildHandle;
@@ -18,7 +30,12 @@ interface Harness {
 
 function harness(
   platform: "posix" | "win32" = "posix",
-  options: { killExits?: boolean } = {},
+  options: {
+    killExits?: boolean;
+    signalExits?: boolean;
+    startExitGraceMs?: number;
+    logFinishDelayMs?: number;
+  } = {},
 ): Harness {
   const killExits = options.killExits ?? true;
   let resolveExit: (value: {
@@ -48,17 +65,23 @@ function harness(
     },
   };
 
-  const store = new ProcessLogStore();
+  const store = options.logFinishDelayMs
+    ? new SlowFinishLogStore(options.logFinishDelayMs)
+    : new ProcessLogStore();
   const spawner = {
     spawn: () => Effect.succeed(handle),
-    signal: () => undefined,
+    signal: (_pid: number, signal: string) => {
+      if (!options.signalExits) return;
+      alive = false;
+      resolveExit({ code: null, signal });
+    },
     isAlive: () => alive,
   };
 
   const runtime = ManagedRuntime.make(
     supervisorLayer({
       platform,
-      startExitGraceMs: 5,
+      startExitGraceMs: options.startExitGraceMs ?? 5,
       onEvent: (event) => {
         events.push(event);
       },
@@ -140,6 +163,43 @@ describe("ProcessSupervisor", () => {
       supervisor.get(info.id),
     );
     expect(after?.status).toBe("terminate_timeout");
+
+    await test.runtime.dispose();
+    test.store.cleanup();
+  });
+
+  it("returns the final status from start when the process exits during the grace window", async () => {
+    const test = harness("posix", {
+      startExitGraceMs: 2_000,
+      logFinishDelayMs: 100,
+    });
+    const started = program(test.runtime, (supervisor) =>
+      supervisor.start({ name: "quick-fail", command: "exit 7", cwd: "/tmp" }),
+    );
+    test.exit(7, null);
+
+    const info = await started;
+    expect(info.status).toBe("exited");
+    expect(info.exitCode).toBe(7);
+
+    await test.runtime.dispose();
+    test.store.cleanup();
+  });
+
+  it("returns the final status from kill once the process exits", async () => {
+    const test = harness("posix", {
+      signalExits: true,
+      logFinishDelayMs: 100,
+    });
+    const info = await program(test.runtime, (supervisor) =>
+      supervisor.start({ name: "server", command: "serve", cwd: "/tmp" }),
+    );
+
+    const result = await program(test.runtime, (supervisor) =>
+      supervisor.kill(info.id),
+    );
+    expect(result.ok).toBe(true);
+    expect(result.info.status).toBe("killed");
 
     await test.runtime.dispose();
     test.store.cleanup();
