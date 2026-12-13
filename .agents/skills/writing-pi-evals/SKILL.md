@@ -118,25 +118,23 @@ A green eval is worthless if it passed for the wrong reason. Before believing a 
 1. **Guard against trivial passes.** Every eval asserts `expect(result.output.activeTools).toContain("process")`
    and that the expected `start` call happened. Without this, "the agent never polled" also passes when the
    extension failed to load and the agent had no `process` tool at all.
-2. **Confirm the extension count.** The patched harness throws if the number of loaded extensions does not match
-   `additionalExtensionPaths`. An error mentioning "Expected the isolated eval session to load exactly N
-   extension(s)" means the patch or the extension path is wrong, not that the agent misbehaved.
-3. **Read the transcript.** Each run writes a native Pi session JSONL under `.eval/sessions/`, indexed by
-   `.eval/runs.jsonl`. Open the session for a surprising pass or fail and read the actual tool calls. These files
-   contain prompts, responses, and tool output.
+2. **Confirm the extensions.** The harness throws `Isolated eval loaded unexpected extensions: ...` when anything
+   other than the inline extensions from `tests/evals/harness.ts` loads. That means the setup is wrong, not that
+   the agent misbehaved.
+3. **Read the transcript.** Each run attaches its native Pi session JSONL as the `piSessionJsonl` artifact; run
+   with `--reporter=json --outputFile.json=vitest-results.json` to keep it. Open it for a surprising pass or fail
+   and read the actual tool calls. It contains prompts, responses, and tool output.
 4. **Invert the eval once.** For a new behavioural assertion, temporarily flip the prompt to induce the bad
    behaviour (e.g. "keep checking the output until it finishes") and confirm the eval fails. An assertion that has
    never failed has not been tested.
-5. **Repeat before concluding.** Single runs are noisy. Re-run a few times, or use `evalHarnessTable(...)` with
-   `repetitions` for comparative work, before claiming a behaviour changed.
+5. **Repeat before concluding.** Single runs are noisy. Re-run a few times before claiming a behaviour changed.
 
 ## Comparative evals
 
-To measure whether the shipped skill or a prompt change helps, build a baseline/candidate table with
-`evalHarnessTable(...)` from the vendored `tests/evals/vendor/pi-evals/vitest-evals/harness-table.ts` and Vitest's
-`describe.for(...)`. `createProcessesHarnessWithSkill()` exists as the candidate side against
-`createProcessesHarness()` as baseline. Record correctness with a judge, set `judgeThreshold: null`, and read the
-reporter's pass-rate lift rather than individual pass/fail.
+To measure whether the shipped skill or a prompt change helps, run the same cases against
+`createProcessesHarness()` (baseline) and `createProcessesHarnessWithSkill()` (candidate) with Vitest's
+`describe.for(...)`. Record correctness with a judge, set `judgeThreshold: null`, and compare pass rates across
+repeated runs rather than individual pass/fail.
 
 ## Cost and etiquette
 

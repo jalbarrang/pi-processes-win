@@ -23,7 +23,7 @@ bun .agents/skills/sync-pi-evals/scripts/sync-pi-evals.ts                 # pinn
 bun .agents/skills/sync-pi-evals/scripts/sync-pi-evals.ts --ref v0.85.0   # tag, branch, or SHA
 ```
 
-It clones the pi repo at the ref, copies `pi-harness.ts` and `vitest-evals/`, records the upstream `package.json`
+It clones the pi repo at the ref, copies `harness.ts`, `plan.ts` and `report.ts` from `packages/evals/src`, records the upstream `package.json`
 as `upstream-package.json`, applies every patch in `tests/evals/patches/`, and writes `tests/evals/vendor/SYNC.json`
 with the ref, resolved SHA, and date. Re-running is safe: the vendor directory is deleted and copied fresh before patching. The script only needs
 `git` and `bun`, so it runs the same on Linux, macOS and Windows.
@@ -35,12 +35,7 @@ The script only mechanises the copy. The two decisions below are yours.
 Read `tests/evals/vendor/SYNC.json` first to see what is currently vendored.
 
 Default rule: use the git tag matching the `@earendil-works/pi-coding-agent` version pinned in this repo's
-`package.json` devDependencies (devDependency `0.84.1` → tag `v0.84.1`).
-
-Known gap: the default is still `v0.84.1`, behind the `1.4.0` pinned here. At `v1.4.0` upstream renamed
-`packages/evals/src/pi-harness.ts` to `harness.ts`, removed `vitest-evals/` in favor of `@vitest-evals/core`, and
-changed `resolveModelSelection`. Syncing that tag stops with `no pi-harness.ts`. Moving to it means porting the
-script paths, the patch and `tests/evals/harness.ts`: ask the user first. The harness calls
+`package.json` devDependencies (devDependency `1.10.0` → tag `v1.10.0`). The harness calls
 `AgentSession` / `createAgentSessionServices` APIs, so it must match the coding-agent version we build against.
 
 Exception: if the harness change you need landed on `main` after the latest tag, pin the exact SHA rather than a
@@ -76,19 +71,16 @@ If versions differ or the typecheck fails:
 
 ## The patches
 
-`tests/evals/patches/0001-harness-additional-resource-paths.patch` makes four changes, all required:
+`tests/evals/patches/0001-harness-local-models-and-lifecycle.patch` makes four changes, all required. `tests/evals/README.md` explains why
+each one exists:
 
-1. adds `additionalExtensionPaths` / `additionalSkillPaths` options,
-2. always forwards `resourceLoaderOptions` (upstream only does when `transformSystemPrompt` is set),
-3. relaxes the zero-extension guard to expect exactly the injected extensions,
-4. widens `resolveModelSelection`'s `environment` parameter to `Record<string, string | undefined>`, because
-   this repo's `@types/node` makes `ProcessEnv` incompatible with upstream's inline literal type.
-
-Upstream's harness deliberately refuses to load extensions, so without 1–3 there is no way to get the processes
-extension into an eval session.
+1. `ModelRuntime.create` reads `models.json` from the eval agent directory,
+2. `session.bindExtensions({ mode: "print" })` runs before the first prompt,
+3. `session_shutdown` is emitted before `session.dispose()`,
+4. `resolveModelSelection`'s `environment` parameter is widened to `Record<string, string | undefined>`.
 
 If the script reports a failed patch, upstream moved. Re-derive the change by hand against the newly vendored
-`pi-harness.ts`, regenerate with `diff -u`, and commit the updated patch file. Do not skip it.
+`harness.ts`, regenerate with `diff -u`, and commit the updated patch file. Do not skip it.
 
 ## After syncing
 

@@ -29,8 +29,8 @@ Two kinds of code live in this directory, and the distinction matters when somet
 
 | Path | What it is |
 |---|---|
-| `vendor/pi-evals/pi-harness.ts` | Copied from `packages/evals/src/pi-harness.ts` in `earendil-works/pi`, then patched. |
-| `vendor/pi-evals/vitest-evals/` | Copied from `packages/evals/src/vitest-evals/` — artifacts, reporter, summary, harness table. |
+| `vendor/pi-evals/harness.ts` | Copied from `packages/evals/src/harness.ts` in `earendil-works/pi`, then patched. |
+| `vendor/pi-evals/plan.ts`, `vendor/pi-evals/report.ts` | Copied unchanged; `harness.ts` imports a type and a constant from them. |
 | `vendor/pi-evals/upstream-package.json` | The upstream `package.json`, kept only as a dependency-version reference. |
 | `agent-dir/` | Generated local model configuration and connection settings. Never commit this directory. |
 
@@ -45,19 +45,21 @@ CI runs that same script in the gated `evals` job. See the `sync-pi-evals` skill
 reconciliation.
 
 Anything you change under `vendor/` is destroyed by the next sync. To change vendored behavior, edit
-`patches/0001-harness-additional-resource-paths.patch` instead, or regenerate it with `diff -u` against a clean
+`patches/0001-harness-local-models-and-lifecycle.patch` instead, or regenerate it with `diff -u` against a clean
 copy.
 
 ### Why the harness is patched at all
 
-Upstream's harness deliberately refuses to load extensions: it builds its own temp `cwd`, uses
-`SettingsManager.inMemory()`, forwards `resourceLoaderOptions` only when `transformSystemPrompt` is set, and hard
-asserts that zero extensions loaded. There is no external hook, so the patch adds
-`additionalExtensionPaths` / `additionalSkillPaths`, always forwards `resourceLoaderOptions`, and relaxes the
-guard to expect exactly the injected extensions. It also widens the environment parameter type for compatibility and emits `session_shutdown` before disposal on successful and failed runs, so injected extensions release their processes and listeners.
+Upstream's harness loads extensions passed as `extensions` (inline factories) and throws if any other extension
+loads. `harness.ts` passes the processes extension that way, and adds the skill through a hidden inline extension
+that answers `resources_discover`. The patch covers what upstream does not:
 
-That guard is load-bearing: if the extension path is wrong, evals fail with `Expected the isolated eval session to
-load exactly 1 extension(s), got 0` rather than silently passing with no `process` tool present.
+1. reads `models.json` from the eval agent directory, where `global-setup.ts` writes the Aperture provider;
+   upstream only reads it from its own empty temp directory,
+2. calls `session.bindExtensions({ mode: "print" })` like headless Pi does, so `session_start` and
+   `resources_discover` fire (without it the skill never loads),
+3. emits `session_shutdown` before disposal, so the extension kills the processes it started,
+4. widens `resolveModelSelection`'s `environment` type, which our `@types/node` rejects.
 
 ## Running
 
@@ -73,9 +75,8 @@ First run `bun run typecheck:evals`; it needs the vendored harness present but c
 
 ### Artifacts
 
-The vendored reporter only writes artifacts when `PI_EVAL_ARTIFACT_DIR` is set. `vitest.config.ts` defaults it to
-`.eval/` (gitignored) and creates the directory, so local runs produce them too. The reporter runs in the main
-process, so this is set on `process.env` rather than `test.env`.
+The harness attaches each run's native Pi session JSONL to the test as the `piSessionJsonl` artifact. Add
+`--reporter=json --outputFile.json=vitest-results.json` to keep it; CI does this and uploads the file.
 
 ### Configuration
 
@@ -93,9 +94,8 @@ A green eval is worthless if it passed for the wrong reason.
    extension failed to load and there was no `process` tool at all.
 2. Invert a new eval once — flip the prompt to induce the bad behavior and confirm it fails. An assertion that has
    never failed has not been tested.
-3. Read the transcript. Runs write `.eval/runs.jsonl` (one record per run: test, harness, token usage, timings)
-   and the native Pi session JSONL under `.eval/sessions/<hash>/session.jsonl`. These contain prompts, responses,
-   and tool output. CI uploads both as the `eval-artifacts` artifact.
+3. Read the transcript: the `piSessionJsonl` artifact in the JSON report (see Artifacts). It contains prompts,
+   responses, and tool output. CI uploads it as the `eval-artifacts` artifact.
 4. Repeat before concluding. Single runs are noisy.
 
 Prefer deterministic assertions on tool calls over judges. Tool discipline is mechanical; reserve `createJudge` for

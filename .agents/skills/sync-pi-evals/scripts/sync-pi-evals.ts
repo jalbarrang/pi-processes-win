@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-const DEFAULT_REF = "v0.84.1";
+const DEFAULT_REF = "v1.10.0";
+const VENDORED_SOURCES = ["harness.ts", "plan.ts", "report.ts"] as const;
 const DEFAULT_REPO = "https://github.com/earendil-works/pi";
 
 const USAGE = `Vendor the unpublished pi-evals harness into tests/evals/vendor/pi-evals.
@@ -84,18 +85,19 @@ function cloneAt(target: string): void {
 
 async function copyHarness(upstream: string): Promise<void> {
   const src = join(upstream, "packages/evals/src");
-  const harness = join(src, "pi-harness.ts");
-  if (!existsSync(harness)) {
-    fail(`no pi-harness.ts at ${ref}: upstream layout changed`);
+  const missing = VENDORED_SOURCES.filter(
+    (file) => !existsSync(join(src, file)),
+  );
+  if (missing.length > 0) {
+    fail(`missing ${missing.join(", ")} at ${ref}: upstream layout changed`);
   }
 
   console.log(`==> Copying harness into ${vendorDirFromRoot}`);
   await rm(vendorDir, { recursive: true, force: true });
   await mkdir(vendorDir, { recursive: true });
-  await cp(harness, join(vendorDir, "pi-harness.ts"));
-  await cp(join(src, "vitest-evals"), join(vendorDir, "vitest-evals"), {
-    recursive: true,
-  });
+  for (const file of VENDORED_SOURCES) {
+    await cp(join(src, file), join(vendorDir, file));
+  }
   await cp(
     join(upstream, "packages/evals/package.json"),
     join(vendorDir, "upstream-package.json"),
@@ -120,9 +122,9 @@ async function applyPatches(): Promise<void> {
       fail(`
 Patch failed to apply: ${patch}
 ${applied.stderr}
-Upstream moved. Re-derive it by hand against the newly vendored pi-harness.ts,
+Upstream moved. Re-derive it by hand against the newly vendored harness.ts,
 regenerate with 'diff -u', and commit the updated patch. Do not skip it:
-tests/evals/harness.ts depends on the options it adds.`);
+the evals depend on every change it makes.`);
     }
   }
 }
