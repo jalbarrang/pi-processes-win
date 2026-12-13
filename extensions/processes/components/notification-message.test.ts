@@ -1,4 +1,5 @@
 import type {
+  KeybindingHints,
   MessageRenderOptions,
   Theme,
 } from "@earendil-works/pi-coding-agent";
@@ -6,6 +7,11 @@ import type { Component, TuiMouseEvent } from "@earendil-works/pi-tui";
 import { describe, expect, it } from "vitest";
 import type { ProcessNotificationDetails } from "../notifications/types";
 import { renderProcessNotificationMessage } from "./notification-message";
+
+const keybindingHints: KeybindingHints = {
+  keyText: () => "ctrl+o",
+  keyHint: (_keybinding, description) => `ctrl+o to ${description}`,
+};
 
 function makeTheme(): Theme {
   return {
@@ -43,7 +49,7 @@ function renderEntry(
 ): Component {
   const component = renderProcessNotificationMessage(
     { details },
-    { expanded: false, outputPad: 0, ...options },
+    { expanded: false, outputPad: 0, ...keybindingHints, ...options },
     makeTheme(),
   );
   if (!component) throw new Error("renderer returned no component");
@@ -104,7 +110,7 @@ describe("renderProcessNotificationMessage", () => {
     } as Theme;
     const component = renderProcessNotificationMessage(
       { details: logMatchDetails() },
-      { expanded: false, outputPad: 0 },
+      { expanded: false, outputPad: 0, ...keybindingHints },
       theme,
     );
 
@@ -139,7 +145,7 @@ describe("renderProcessNotificationMessage", () => {
             logMatch: undefined,
           }),
         },
-        { expanded: false, outputPad: 0 },
+        { expanded: false, outputPad: 0, ...keybindingHints },
         theme,
       );
 
@@ -154,7 +160,7 @@ describe("renderProcessNotificationMessage", () => {
     } as Theme;
     const component = renderProcessNotificationMessage(
       { details: logMatchDetails({ attention: "context" }) },
-      { expanded: true, outputPad: 0 },
+      { expanded: true, outputPad: 0, ...keybindingHints },
       theme,
     );
 
@@ -186,7 +192,7 @@ describe("renderProcessNotificationMessage", () => {
           },
         }),
       },
-      { expanded: false, outputPad: 0 },
+      { expanded: false, outputPad: 0, ...keybindingHints },
       theme,
     );
 
