@@ -71,13 +71,14 @@ If versions differ or the typecheck fails:
 
 ## The patches
 
-`tests/evals/patches/0001-harness-local-models-and-lifecycle.patch` makes four changes, all required. `tests/evals/README.md` explains why
+`tests/evals/patches/0001-harness-local-models-and-lifecycle.patch` makes five changes, all required. `tests/evals/README.md` explains why
 each one exists:
 
-1. `ModelRuntime.create` reads `models.json` from the eval agent directory,
-2. `session.bindExtensions({ mode: "print" })` runs before the first prompt,
-3. `session_shutdown` is emitted before `session.dispose()`,
-4. `resolveModelSelection`'s `environment` parameter is widened to `Record<string, string | undefined>`.
+1. the resource loader gets `noExtensions`, `noSkills`, `noPromptTemplates`, `noThemes` and `noContextFiles`,
+2. `ModelRuntime.create` reads `models.json` from the eval agent directory,
+3. `session.bindExtensions({ mode: "print" })` runs before the first prompt,
+4. `session_shutdown` is emitted before `session.dispose()`,
+5. `resolveModelSelection`'s `environment` parameter is widened to `Record<string, string | undefined>`.
 
 If the script reports a failed patch, upstream moved. Re-derive the change by hand against the newly vendored
 `harness.ts`, regenerate with `diff -u`, and commit the updated patch file. Do not skip it.

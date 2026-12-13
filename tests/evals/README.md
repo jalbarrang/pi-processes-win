@@ -54,12 +54,16 @@ Upstream's harness loads extensions passed as `extensions` (inline factories) an
 loads. `harness.ts` passes the processes extension that way, and adds the skill through a hidden inline extension
 that answers `resources_discover`. The patch covers what upstream does not:
 
-1. reads `models.json` from the eval agent directory, where `global-setup.ts` writes the Aperture provider;
+1. starts from nothing: `noExtensions`, `noSkills`, `noPromptTemplates`, `noThemes` and `noContextFiles`, the
+   SDK versions of `--no-skills` and the like. Upstream only swaps `HOME`, but Pi also searches parent folders,
+   so on Windows (temp lives under the user folder) skills and `AGENTS.md` from your home leaked into the prompt.
+   Inline extensions and the skill from `resources_discover` still load,
+2. reads `models.json` from the eval agent directory, where `global-setup.ts` writes the Aperture provider;
    upstream only reads it from its own empty temp directory,
-2. calls `session.bindExtensions({ mode: "print" })` like headless Pi does, so `session_start` and
+3. calls `session.bindExtensions({ mode: "print" })` like headless Pi does, so `session_start` and
    `resources_discover` fire (without it the skill never loads),
-3. emits `session_shutdown` before disposal, so the extension kills the processes it started,
-4. widens `resolveModelSelection`'s `environment` type, which our `@types/node` rejects.
+4. emits `session_shutdown` before disposal, so the extension kills the processes it started,
+5. widens `resolveModelSelection`'s `environment` type, which our `@types/node` rejects.
 
 ## Running
 

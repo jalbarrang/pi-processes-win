@@ -18,7 +18,23 @@
  		await Promise.all([mkdir(workspace), mkdir(agentDir, { recursive: true })]);
  		await seedWorkspace(workspace, options.workspaceFiles);
  		const model = modelRuntime.getModel(selection.provider, selection.id);
-@@ -364,6 +364,7 @@
+@@ -339,7 +339,14 @@
+ 		const services = await createAgentSessionServices({
+ 			cwd: workspace,
+ 			modelRuntime,
+-			resourceLoaderOptions: { extensionFactories },
++			resourceLoaderOptions: {
++				extensionFactories,
++				noExtensions: true,
++				noSkills: true,
++				noPromptTemplates: true,
++				noThemes: true,
++				noContextFiles: true,
++			},
+ 		});
+ 		signal?.throwIfAborted();
+ 		sessionManager = SessionManager.create(workspace, join(root, "sessions"));
+@@ -364,6 +371,7 @@
  			throw new Error(`Isolated eval loaded unexpected extensions: ${unexpectedExtensions.join(", ")}`);
  		}
  
@@ -26,7 +42,7 @@
  		await enterToolSandbox(root, sandboxIdentity);
  		let response: string | undefined;
  		const steps = typeof input === "string" ? [{ type: "prompt" as const, content: input }] : input;
-@@ -432,6 +433,11 @@
+@@ -432,6 +440,11 @@
  			}
  		}
  		try {
