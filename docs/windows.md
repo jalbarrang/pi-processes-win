@@ -28,12 +28,35 @@ Measured on Windows 11 (10.0.26200), Node 26.5.0, Git Bash at
 - Bare `\r` progress output (npm/vite) collapses into one logical line until a
   newline arrives; same as on POSIX, bounded by `MAX_PENDING_LINE_BYTES`.
 
+## Job object
+
+Every managed process is assigned to a job object created with
+`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, in `src/infrastructure/job/index.ts`.
+Closing the last handle to that job terminates everything inside it, and Windows
+closes the handle when the owning process dies, so a killed pi cannot leave
+children behind.
+
+- FFI is `koffi` 3.5.0, resolved at runtime through `createRequire` and
+  externalized in `scripts/build.ts`. The prebuilt binary comes from
+  `@koromix/koffi-win32-x64`; no compiler is needed and `dist/` ships no
+  binaries.
+- The limit is set through a zeroed 144-byte
+  `JOBOBJECT_EXTENDED_LIMIT_INFORMATION` with `LimitFlags` written at offset 16,
+  which avoids modelling `LARGE_INTEGER` and `SIZE_T` fields through FFI.
+- `AssignProcessToJobObject` succeeds for the detached Git Bash children that
+  `spawn` creates, and descendants inherit membership, so one assignment per
+  handled child covers the whole tree.
+- Membership is best effort: a child whose pid cannot be opened, or a host that
+  refuses the assignment, falls back to the existing `taskkill /T` plus
+  `sweepDescendants` path.
+
+Measured: a TUI e2e that starts `./wait-for-file.sh never` and then kills the pi
+process left a two-process orphan tree before this change and leaves nothing
+after it. Two consecutive full e2e runs now end with zero orphans.
+
 ## Follow-ups
 
-1. **Job Object** via `koffi` (prebuilt FFI, no compiler): assign each child to a
-   job with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` so orphans cannot outlive the
-   root and pi exiting cleans up everything.
-2. **ConPTY mode** (`pty: true`) for `process write` + Ctrl+C, with a hard cap on
+1. **ConPTY mode** (`pty: true`) for `process write` + Ctrl+C, with a hard cap on
    concurrent sessions because of the handle leak above.
-3. **Port ownership check** before reporting a kill as successful
+2. **Port ownership check** before reporting a kill as successful
    (`netstat -ano` / connect probe) so "stopped" means the port is free.

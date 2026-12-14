@@ -45,7 +45,9 @@
     "README.md",
     "CONTRIBUTING.md"
   ],
-  "dependencies": {},
+  "dependencies": {
+    "koffi": "3.5.0"
+  },
   "peerDependencies": {
     "@earendil-works/pi-ai": "*",
     "@earendil-works/pi-coding-agent": ">=1.4.0",
