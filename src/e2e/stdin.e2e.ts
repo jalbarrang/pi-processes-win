@@ -6,7 +6,7 @@ import { waitForEnd } from "./utils";
 test("writes to stdin of a real process and then rejects writes after exit", async ({
   cwd,
 }) => {
-  using manager = new ProcessManager();
+  await using manager = new ProcessManager();
 
   const info = await manager.start(
     "stdin",

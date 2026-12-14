@@ -9,7 +9,7 @@ test("cleanup stops a real live process and removes logs", async ({
   cwd,
   addScript,
 }) => {
-  using manager = new ProcessManager();
+  await using manager = new ProcessManager();
   addScript("wait-for-file.sh");
 
   const cleanupTarget = await manager.start(

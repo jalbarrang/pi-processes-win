@@ -8,7 +8,7 @@ import { collectEvents } from "./utils";
 test.skipIf(process.platform === "win32")(
   "reports one clean exit when a process handles SIGTERM",
   async ({ cwd, addFile }) => {
-    using manager = new ProcessManager();
+    await using manager = new ProcessManager();
     const events = collectEvents(manager);
     addFile(
       "clean-stop.sh",
@@ -45,7 +45,7 @@ test("kills a real running process and clears finished logs", async ({
   cwd,
   addScript,
 }) => {
-  using manager = new ProcessManager();
+  await using manager = new ProcessManager();
   const events = collectEvents(manager);
   addScript("wait-for-file.sh");
 

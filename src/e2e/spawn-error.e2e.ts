@@ -8,7 +8,7 @@ import { collectEvents } from "./utils";
 test("captures async spawn error for a non-existent cwd without crashing", async ({
   cwd,
 }) => {
-  using manager = new ProcessManager();
+  await using manager = new ProcessManager();
   const events = collectEvents(manager);
 
   const missingCwd = join(cwd, "does-not-exist");

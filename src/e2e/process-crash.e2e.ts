@@ -8,7 +8,7 @@ test("records a real process that fails by itself", async ({
   addFile,
   addScript,
 }) => {
-  using manager = new ProcessManager();
+  await using manager = new ProcessManager();
   addScript("crash-on-file.sh");
 
   const info = await manager.start(
