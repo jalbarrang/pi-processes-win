@@ -4,7 +4,7 @@ import { test } from "./fixtures";
 import { collectEvents } from "./utils";
 
 test("reports an immediate crash in the start result", async ({ cwd }) => {
-  using manager = new ProcessManager({ startExitGraceMs: 8_000 });
+  await using manager = new ProcessManager({ startExitGraceMs: 8_000 });
   const events = collectEvents(manager);
 
   const info = await manager.start("quick-fail", "exit 7", cwd);
@@ -27,7 +27,7 @@ test("reports an immediate crash in the start result", async ({ cwd }) => {
 test("reports an immediate spawn failure in the start result", async ({
   cwd,
 }) => {
-  using manager = new ProcessManager({ startExitGraceMs: 8_000 });
+  await using manager = new ProcessManager({ startExitGraceMs: 8_000 });
 
   const info = await manager.start("missing-cwd", "true", `${cwd}/missing`);
 
@@ -45,7 +45,7 @@ test("keeps healthy long-running starts fast and running", async ({
   cwd,
   addScript,
 }) => {
-  using manager = new ProcessManager();
+  await using manager = new ProcessManager();
   addScript("wait-for-file.sh");
 
   const startedAt = Date.now();

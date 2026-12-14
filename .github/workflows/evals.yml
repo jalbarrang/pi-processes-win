@@ -38,7 +38,7 @@ jobs:
       # tests/evals/vendor/ is gitignored, so CI vendors the harness itself
       # using the same script the sync-pi-evals skill runs locally.
       - name: Vendor pi-evals harness
-        run: ./.agents/skills/sync-pi-evals/scripts/sync-pi-evals.sh
+        run: bun .agents/skills/sync-pi-evals/scripts/sync-pi-evals.ts
 
       - name: Typecheck evals
         run: bun run typecheck:evals
@@ -61,7 +61,6 @@ jobs:
         run: |
           bunx vitest run --config tests/evals/vitest.config.ts \
             --reporter=vitest-evals/reporter \
-            --reporter=./tests/evals/vendor/pi-evals/vitest-evals/reporter.ts \
             --reporter=json \
             --outputFile.json=vitest-results.json
 
@@ -74,15 +73,13 @@ jobs:
           check-name: eval score
           fail-on-failures: true
 
-      # runs.jsonl indexes each run; sessions/ holds native Pi session JSONL.
-      # These contain prompts, responses, and tool output.
+      # Each test's piSessionJsonl artifact holds the native Pi session:
+      # prompts, responses, and tool output.
       - name: Upload eval artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: eval-artifacts
-          path: |
-            .eval/
-            vitest-results.json
+          path: vitest-results.json
           if-no-files-found: warn
           retention-days: 14

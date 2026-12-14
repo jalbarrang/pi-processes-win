@@ -6,7 +6,7 @@ const onWindows = process.platform === "win32";
 
 describe.skipIf(!onWindows)("ProcessManager Windows integration", () => {
   it("starts a real process, reports it, and kills the tree", async () => {
-    using manager = new ProcessManager();
+    await using manager = new ProcessManager();
     const info = await manager.start(
       "integration",
       `node -e "setInterval(() => {}, 1000)"`,
@@ -26,7 +26,7 @@ describe.skipIf(!onWindows)("ProcessManager Windows integration", () => {
   }, 30000);
 
   it("captures output written by the process", async () => {
-    using manager = new ProcessManager();
+    await using manager = new ProcessManager();
     const info = await manager.start(
       "output",
       `node -e "console.log('hello from the child'); setTimeout(() => process.exit(0), 50)"`,

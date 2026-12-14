@@ -1,5 +1,3 @@
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { defineConfig } from "vitest/config";
@@ -8,11 +6,6 @@ const evalsDir = fileURLToPath(new URL(".", import.meta.url));
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 
 const evalAgentDir = `${evalsDir}agent-dir`;
-const vendorDir = `${evalsDir}vendor/pi-evals/vitest-evals`;
-
-const artifactDir = process.env.PI_EVAL_ARTIFACT_DIR ?? join(repoRoot, ".eval");
-mkdirSync(artifactDir, { recursive: true, mode: 0o700 });
-process.env.PI_EVAL_ARTIFACT_DIR = artifactDir;
 
 export default defineConfig({
   root: repoRoot,
@@ -21,8 +14,7 @@ export default defineConfig({
 
     globalSetup: ["./tests/evals/global-setup.ts"],
 
-    setupFiles: [`${vendorDir}/setup.ts`],
-    reporters: ["vitest-evals/reporter", `${vendorDir}/reporter.ts`],
+    reporters: ["vitest-evals/reporter"],
     env: {
       PI_CODING_AGENT_DIR: evalAgentDir,
 

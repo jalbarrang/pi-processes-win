@@ -20,10 +20,17 @@ export {
   type ProcessStatus,
 };
 
-function StringEnum<const T extends readonly string[]>(
+export interface StringEnumOptions<T extends readonly string[]> {
+  readonly description?: string;
+  readonly default?: T[number];
+}
+
+export function StringEnum<const T extends readonly string[]>(
   values: T,
+  options: StringEnumOptions<T> = {},
 ): TUnsafe<T[number]> {
   return Type.Unsafe<T[number]>({
+    ...options,
     type: "string",
     enum: [...values],
   } as TSchema);

@@ -1,12 +1,12 @@
 import { fileURLToPath } from "node:url";
 
-import type { AgentSession } from "@earendil-works/pi-coding-agent";
+import type {
+  AgentSession,
+  InlineExtension,
+} from "@earendil-works/pi-coding-agent";
 
-import { createPiCodingAgentHarness } from "./vendor/pi-evals/pi-harness";
-
-export const processesExtensionPath = fileURLToPath(
-  new URL("../../extensions/processes/index.ts", import.meta.url),
-);
+import processesExtension from "../../extensions/processes/index";
+import { createPiCodingAgentHarness } from "./vendor/pi-evals/harness";
 
 export const processesSkillPath = fileURLToPath(
   new URL("../../skills/pi-processes", import.meta.url),
@@ -38,10 +38,23 @@ export type ProcessEvalOutput = {
   processResults: ProcessEvalResult[];
 };
 
+const processesInlineExtension: InlineExtension = {
+  name: "pi-processes",
+  factory: processesExtension,
+};
+
+const processesSkillExtension: InlineExtension = {
+  name: "pi-processes-skill",
+  hidden: true,
+  factory: (pi) => {
+    pi.on("resources_discover", () => ({ skillPaths: [processesSkillPath] }));
+  },
+};
+
 export function createProcessesHarness(name = "processes-extension") {
   return createPiCodingAgentHarness({
     name,
-    additionalExtensionPaths: [processesExtensionPath],
+    extensions: [processesInlineExtension],
     output: ({ response, session }) => buildOutput(response, session),
   });
 }
@@ -51,8 +64,7 @@ export function createProcessesHarnessWithSkill(
 ) {
   return createPiCodingAgentHarness({
     name,
-    additionalExtensionPaths: [processesExtensionPath],
-    additionalSkillPaths: [processesSkillPath],
+    extensions: [processesInlineExtension, processesSkillExtension],
     output: ({ response, session }) => buildOutput(response, session),
   });
 }

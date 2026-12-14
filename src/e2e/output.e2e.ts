@@ -11,7 +11,7 @@ test("runs a real process and records logs, events, and output", async ({
   cwd,
   addScript,
 }) => {
-  using manager = new ProcessManager();
+  await using manager = new ProcessManager();
   const events = collectEvents(manager);
   addScript("emit-output.sh");
 
@@ -95,7 +95,7 @@ test("keeps the event loop responsive during high-volume stderr", async ({
   cwd,
   addScript,
 }) => {
-  using manager = new ProcessManager();
+  await using manager = new ProcessManager();
   addScript("stderr-flood.mjs");
   const delays: number[] = [];
   let previous = performance.now();

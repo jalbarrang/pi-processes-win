@@ -9,6 +9,7 @@ import type {
 } from "../../application/ports";
 import { Spawner } from "../../application/ports";
 import { isAlive, killTreeQuietly } from "../kill";
+import { assignToSessionJob } from "../job";
 import { bootstrapCommandEncoding, resolveShell } from "../shell";
 
 function exitedEffect(child: ChildProcess): Effect.Effect<ChildExit> {
@@ -47,6 +48,7 @@ function consumeEffect(
 }
 
 export function handleForChild(child: ChildProcess): ChildHandle {
+  if (typeof child.pid === "number") assignToSessionJob(child.pid);
   return {
     pid: child.pid ?? -1,
     exited: exitedEffect(child),

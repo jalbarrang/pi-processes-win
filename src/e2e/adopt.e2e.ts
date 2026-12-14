@@ -32,7 +32,7 @@ test("adopts a real running child and captures output across handover", async ({
   cwd,
   addFile,
 }) => {
-  using manager = new ProcessManager();
+  await using manager = new ProcessManager();
 
   const command = "echo pre; until [ -f go ]; do sleep 0.05; done; echo post";
   const child = spawnCommand(command, cwd);
@@ -60,7 +60,7 @@ test("adopts a real running child and captures output across handover", async ({
 });
 
 test("kills an adopted child via process-group kill", async ({ cwd }) => {
-  using manager = new ProcessManager();
+  await using manager = new ProcessManager();
 
   const child = spawnCommand("sleep 30", cwd);
   const info = manager.adopt("adopted-kill", "sleep 30", cwd, child);
@@ -76,7 +76,7 @@ test("routes initialStderr to the stderr log across handover", async ({
   cwd,
   addFile,
 }) => {
-  using manager = new ProcessManager();
+  await using manager = new ProcessManager();
 
   const command =
     "echo pre-err 1>&2; until [ -f go ]; do sleep 0.05; done; echo post-err 1>&2";

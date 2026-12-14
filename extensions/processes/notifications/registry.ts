@@ -1,6 +1,6 @@
-import { StringEnum } from "@earendil-works/pi-ai";
 import { type Static, Type } from "typebox";
 
+import { StringEnum } from "../../../src/types";
 import { LINE_MATCH_MODES } from "../../../src/utils/match-line";
 import { PROCESS_PROTOCOL_ATTENTIONS } from "../../shared/protocol";
 import {

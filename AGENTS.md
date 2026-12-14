@@ -59,7 +59,7 @@ Scripts live in `package.json`. The non-obvious ones:
 
 `bun run check:pack` packs the tarball the way `npm publish` will and asserts its contents: entry bundles plus the bundled skill are present, and no sources, tests, scripts or lockfile leak in. Run it after changing `files` or adding a build input.
 
-The published package ships only `dist/`, `skills`, `schema.json` and the docs, and declares no runtime `dependencies`. A new runtime import must therefore either be inlined by the build or listed in `external` and added to `peerDependencies` as a package Pi provides. For the same reason a git install needs a local build, so npm is the supported install path.
+The published package ships only `dist/`, `skills`, `schema.json` and the docs. It declares one runtime `dependencies` entry, `koffi`, the FFI behind the Windows job object: it loads a prebuilt native library and therefore cannot be inlined, so `scripts/build.ts` lists it in `external` and `src/infrastructure/job/` resolves it through `createRequire`. Any other runtime import must either be inlined by the build or listed in `external` and added to `peerDependencies` as a package Pi provides. For the same reason a git install needs a local build, so npm is the supported install path.
 
 ## Testing
 

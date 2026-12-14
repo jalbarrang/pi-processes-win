@@ -216,8 +216,8 @@ export class ProcessManager {
     return this.shutdownPromise;
   }
 
-  [Symbol.dispose](): void {
-    void this.cleanup();
+  [Symbol.asyncDispose](): Promise<void> {
+    return this.cleanup();
   }
 }
 

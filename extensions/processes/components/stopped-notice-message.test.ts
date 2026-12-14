@@ -1,4 +1,5 @@
 import type {
+  KeybindingHints,
   MessageRenderOptions,
   Theme,
 } from "@earendil-works/pi-coding-agent";
@@ -14,6 +15,11 @@ vi.mock("@earendil-works/pi-coding-agent", async (importOriginal) => {
   const original = await importOriginal<object>();
   return { ...original, keyText: () => "ctrl+o" };
 });
+
+const keybindingHints: KeybindingHints = {
+  keyText: () => "ctrl+o",
+  keyHint: (_keybinding, description) => `ctrl+o to ${description}`,
+};
 
 function makeTheme(): Theme {
   return {
@@ -37,7 +43,7 @@ function render(
 ): Component {
   const component = renderStoppedNoticeMessage(
     { details: messageDetails },
-    { expanded: false, outputPad: 0, ...options },
+    { expanded: false, outputPad: 0, ...keybindingHints, ...options },
     makeTheme(),
   );
   if (!component) throw new Error("renderer returned no component");
@@ -63,7 +69,7 @@ describe("renderStoppedNoticeMessage", () => {
     expect(
       renderStoppedNoticeMessage(
         {},
-        { expanded: false, outputPad: 0 },
+        { expanded: false, outputPad: 0, ...keybindingHints },
         makeTheme(),
       ),
     ).toBeUndefined();
@@ -101,7 +107,7 @@ describe("renderStoppedNoticeMessage", () => {
     } as Theme;
     const component = renderStoppedNoticeMessage(
       { details: details() },
-      { expanded: true, outputPad: 0 },
+      { expanded: true, outputPad: 0, ...keybindingHints },
       theme,
     );
 

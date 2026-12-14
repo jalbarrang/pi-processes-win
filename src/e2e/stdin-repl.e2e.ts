@@ -9,7 +9,7 @@ test("drives an interactive stdin repl across multiple lines and quits", async (
 }) => {
   addScript("stdin-echo.sh");
 
-  using manager = new ProcessManager();
+  await using manager = new ProcessManager();
 
   const info = await manager.start("stdin-repl", "./stdin-echo.sh", cwd);
 
@@ -36,7 +36,7 @@ test("closing stdin with end:true drives the EOF path to a clean exit", async ({
 }) => {
   addScript("stdin-echo.sh");
 
-  using manager = new ProcessManager();
+  await using manager = new ProcessManager();
 
   const info = await manager.start("stdin-repl", "./stdin-echo.sh", cwd);
 

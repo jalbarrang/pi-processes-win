@@ -20,7 +20,7 @@ const result = await Bun.build({
   splitting: true,
   minify: false,
   sourcemap: "none",
-  external: ["@earendil-works/*", "typebox"],
+  external: ["@earendil-works/*", "typebox", "koffi"],
   naming: {
     entry: "[dir]/index.js",
     chunk: "chunks/[name]-[hash].js",

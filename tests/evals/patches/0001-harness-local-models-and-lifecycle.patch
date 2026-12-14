@@ -1,0 +1,56 @@
+--- a/harness.ts
++++ b/harness.ts
+@@ -71,7 +71,7 @@
+ 
+ export function resolveModelSelection(
+ 	explicitModel: PiCodingAgentModelSelection | undefined,
+-	environment: { PI_PROVIDER?: string; PI_MODEL?: string } = process.env,
++	environment: Record<string, string | undefined> = process.env,
+ ): PiCodingAgentModelSelection {
+ 	const provider = (explicitModel?.provider ?? environment.PI_PROVIDER)?.trim();
+ 	const id = (explicitModel?.id ?? environment.PI_MODEL)?.trim();
+@@ -315,7 +315,7 @@
+ 		const credentials = new InMemoryCredentialStore();
+ 		const storedCredential = readStoredCredential(selection.provider, authPath);
+ 		if (storedCredential) await credentials.modify(selection.provider, async () => storedCredential);
+-		const modelRuntime = await ModelRuntime.create({ credentials });
++		const modelRuntime = await ModelRuntime.create({ credentials, modelsPath: join(hostAgentDir, "models.json") });
+ 		await Promise.all([mkdir(workspace), mkdir(agentDir, { recursive: true })]);
+ 		await seedWorkspace(workspace, options.workspaceFiles);
+ 		const model = modelRuntime.getModel(selection.provider, selection.id);
+@@ -339,7 +339,14 @@
+ 		const services = await createAgentSessionServices({
+ 			cwd: workspace,
+ 			modelRuntime,
+-			resourceLoaderOptions: { extensionFactories },
++			resourceLoaderOptions: {
++				extensionFactories,
++				noExtensions: true,
++				noSkills: true,
++				noPromptTemplates: true,
++				noThemes: true,
++				noContextFiles: true,
++			},
+ 		});
+ 		signal?.throwIfAborted();
+ 		sessionManager = SessionManager.create(workspace, join(root, "sessions"));
+@@ -364,6 +371,7 @@
+ 			throw new Error(`Isolated eval loaded unexpected extensions: ${unexpectedExtensions.join(", ")}`);
+ 		}
+ 
++		await session.bindExtensions({ mode: "print" });
+ 		await enterToolSandbox(root, sandboxIdentity);
+ 		let response: string | undefined;
+ 		const steps = typeof input === "string" ? [{ type: "prompt" as const, content: input }] : input;
+@@ -432,6 +440,11 @@
+ 			}
+ 		}
+ 		try {
++			await session?.extensionRunner.emit({ type: "session_shutdown", reason: "quit" });
++		} catch (error) {
++			cleanupErrors.push(error);
++		}
++		try {
+ 			session?.dispose();
+ 		} catch (error) {
+ 			cleanupErrors.push(error);

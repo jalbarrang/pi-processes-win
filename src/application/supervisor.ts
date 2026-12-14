@@ -36,6 +36,8 @@ import {
   type ProcessLogPaths,
 } from "./records";
 
+const KILL_EXIT_WAIT = "2 seconds";
+
 export interface StartInput {
   readonly name: string;
   readonly command: string;
@@ -339,9 +341,11 @@ export function layer(
           yield* Ref.update(handles, HashMap.set(id, handle));
           let settled = false;
           yield* Effect.addFinalizer(() =>
-            Effect.sync(() => {
-              Effect.runSync(Ref.update(handles, HashMap.remove(id)));
-              if (!settled) handle.kill();
+            Effect.gen(function* () {
+              yield* Ref.update(handles, HashMap.remove(id));
+              if (settled) return;
+              handle.kill();
+              yield* Effect.timeoutOption(handle.exited, KILL_EXIT_WAIT);
             }),
           );
           publish({ type: "process_started", info: formatProcess(record) });
@@ -453,7 +457,7 @@ export function layer(
         Effect.gen(function* () {
           for (;;) {
             const record = yield* recordOf(id);
-            if (!record || record.endTime !== null) return;
+            if (!record || isFinishedStatus(record.status)) return;
             yield* Effect.sleep("20 millis");
           }
         });
@@ -635,19 +639,19 @@ export function layer(
           spawner.signal(record.pid, signal);
 
           const deadline = Date.now() + timeoutMs;
-          while (record.endTime === null && Date.now() < deadline) {
+          while (!isFinishedStatus(record.status) && Date.now() < deadline) {
             yield* Effect.sleep("25 millis");
           }
 
-          if (record.endTime === null && spawner.isAlive(record.pid)) {
+          if (!isFinishedStatus(record.status) && spawner.isAlive(record.pid)) {
             const handle = Option.getOrUndefined(
               HashMap.get(yield* Ref.get(handles), key),
             );
             handle?.kill();
             const killDeadline = Date.now() + 2000;
             while (
-              record.endTime === null &&
-              spawner.isAlive(record.pid) &&
+              !isFinishedStatus(record.status) &&
+              (spawner.isAlive(record.pid) || record.endTime !== null) &&
               Date.now() < killDeadline
             ) {
               yield* Effect.sleep("25 millis");
