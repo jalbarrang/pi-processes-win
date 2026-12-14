@@ -36,6 +36,8 @@ import {
   type ProcessLogPaths,
 } from "./records";
 
+const KILL_EXIT_WAIT = "2 seconds";
+
 export interface StartInput {
   readonly name: string;
   readonly command: string;
@@ -339,9 +341,11 @@ export function layer(
           yield* Ref.update(handles, HashMap.set(id, handle));
           let settled = false;
           yield* Effect.addFinalizer(() =>
-            Effect.sync(() => {
-              Effect.runSync(Ref.update(handles, HashMap.remove(id)));
-              if (!settled) handle.kill();
+            Effect.gen(function* () {
+              yield* Ref.update(handles, HashMap.remove(id));
+              if (settled) return;
+              handle.kill();
+              yield* Effect.timeoutOption(handle.exited, KILL_EXIT_WAIT);
             }),
           );
           publish({ type: "process_started", info: formatProcess(record) });
